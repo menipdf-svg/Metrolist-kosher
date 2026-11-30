@@ -108,8 +108,6 @@ object BlockedContent {
 
     fun approvedArtists(): List<ApprovedArtist> = lists().approvedArtists
 
-    fun isArtistApproved(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in lists().approvedArtistIds
-
     fun approveArtist(artist: ArtistTiny) {
         val id = artist.id ?: return
         approveArtist(id = id, name = artist.name, thumbnail = artist.thumbnail)

@@ -864,6 +864,8 @@ class Settings(
     var blockedArtistsJson by preference("[]")
     var approvedArtistsOnly by preference(false)
     var approvedArtistsJson by preference("[]")
+    var approvedArtistsPinSalt by preference("")
+    var approvedArtistsPinHash by preference("")
     var lastLibraryRefreshEpoch by preference(LastLibraryRefreshEpochKey, 0L)
     var lastLibraryRefreshAccount by preference(LastLibraryRefreshAccountKey, "")
     var lastRemoteLibraryItemKeysJson by preference(LastRemoteLibraryItemKeysJsonKey, "[]")

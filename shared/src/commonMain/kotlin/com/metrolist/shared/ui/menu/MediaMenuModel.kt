@@ -23,7 +23,6 @@ import com.metrolist.shared.generated.resources.add_to_library
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.add_to_queue
 import com.metrolist.shared.generated.resources.add_to_queue_desc
-import com.metrolist.shared.generated.resources.approve_artist
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.cancel
@@ -51,7 +50,6 @@ import com.metrolist.shared.generated.resources.play_next_desc
 import com.metrolist.shared.generated.resources.play_oldest_first
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all_downloads
-import com.metrolist.shared.generated.resources.remove_approval
 import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
@@ -79,7 +77,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.ArtistNameAliases
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
@@ -502,9 +499,6 @@ fun artistMediaMenuModel(
 ): MediaMenuModel {
     val unblockLabel = stringResource(Res.string.unblock)
     val blockArtistLabel = stringResource(Res.string.block_artist)
-    val approveArtistLabel = stringResource(Res.string.approve_artist)
-    val removeApprovalLabel = stringResource(Res.string.remove_approval)
-    val isApproved = BlockedContent.isArtistApproved(artist.id)
     var editingAlias by remember(artist.id) { mutableStateOf(false) }
     PopupVisibility(visible = editingAlias) {
         ArtistNameAliasDialog(artist, onDismiss = { editingAlias = false })
@@ -536,18 +530,6 @@ fun artistMediaMenuModel(
                             it,
                         )
                     },
-                    action(
-                        if (isApproved) MetrolistIcons.Filled.PersonRemove else MetrolistIcons.Filled.PersonAdd,
-                        if (isApproved) removeApprovalLabel else approveArtistLabel,
-                        onDismiss,
-                        onClick = {
-                            if (isApproved) {
-                                BlockedContent.unapproveArtist(artist.id)
-                            } else {
-                                BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail)
-                            }
-                        },
-                    ),
                     PlayerMenuAction(MetrolistIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
                     onToggleSubscription?.let {
                         action(

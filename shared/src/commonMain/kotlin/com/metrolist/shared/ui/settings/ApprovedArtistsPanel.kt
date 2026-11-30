@@ -1,0 +1,247 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
+package com.metrolist.shared.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.model.ArtistItem
+import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.settings.ApprovedArtistsPin
+import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+private enum class ArtistSearchStatus { IDLE, LOADING, DONE, FAILED }
+
+/** Lets the user search artists and manage the approved list; every change needs the code. */
+@Composable
+internal fun ApprovedArtistsPanel(
+    onOpenArtist: (String) -> Unit,
+    onSettingValueChanged: () -> Unit,
+) {
+    val settings = Settings.shared
+    val scope = rememberCoroutineScope()
+    val version by BlockedContent.version.collectAsState()
+    val approved = remember(version) { BlockedContent.approvedArtists() }
+    var onlyApproved by remember { mutableStateOf(settings.approvedArtistsOnly) }
+    val queryState = remember { TextFieldState() }
+    var results by remember { mutableStateOf<List<ArtistItem>>(emptyList()) }
+    var status by remember { mutableStateOf(ArtistSearchStatus.IDLE) }
+    var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    pendingAction?.let { action ->
+        ApprovedArtistsCodeDialog(
+            onVerified = {
+                pendingAction = null
+                action()
+                onSettingValueChanged()
+            },
+            onDismiss = { pendingAction = null },
+        )
+    }
+
+    fun search() {
+        val query = queryState.text.toString().trim()
+        if (query.isEmpty()) return
+        scope.launch {
+            status = ArtistSearchStatus.LOADING
+            status =
+                try {
+                    results =
+                        GlobalYouTubeRepository.instance
+                            .searchFiltered(query, SearchFilter.ARTIST)
+                            .items
+                            .filterIsInstance<ArtistItem>()
+                            .take(MAX_RESULTS)
+                    ArtistSearchStatus.DONE
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    ArtistSearchStatus.FAILED
+                }
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(Res.string.approved_artists_only), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(Res.string.approved_artists_only_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = onlyApproved,
+                onCheckedChange = { checked ->
+                    val apply = {
+                        settings.approvedArtistsOnly = checked
+                        onlyApproved = checked
+                        BlockedContent.contentFiltersChanged()
+                    }
+                    if (checked) apply() else pendingAction = apply
+                },
+            )
+        }
+
+        OutlinedTextField(
+            state = queryState,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(Res.string.approved_artists_search_hint)) },
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+        Button(onClick = ::search, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(Res.string.approved_artists_search))
+        }
+        when (status) {
+            ArtistSearchStatus.LOADING -> Text("…")
+            ArtistSearchStatus.FAILED -> Text(stringResource(Res.string.approved_artists_search_failed), color = MaterialTheme.colorScheme.error)
+            ArtistSearchStatus.DONE ->
+                if (results.isEmpty()) {
+                    Text(stringResource(Res.string.approved_artists_no_results))
+                }
+            ArtistSearchStatus.IDLE -> Unit
+        }
+        val approvedIds = approved.map { it.id }.toSet()
+        results.forEach { artist ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(artist.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                if (artist.id in approvedIds) {
+                    Text(stringResource(Res.string.approved_artists_approved), color = MaterialTheme.colorScheme.primary)
+                } else {
+                    TextButton(
+                        onClick = {
+                            pendingAction = { BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail) }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(Res.string.approved_artists_approve)) }
+                }
+            }
+        }
+
+        if (approved.isEmpty()) {
+            Text(stringResource(Res.string.approved_artists_empty), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.approved_artists_empty_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            approved.forEach { artist ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = artist.name,
+                        modifier = Modifier.weight(1f).clickable { onOpenArtist(artist.id) },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    IconButton(
+                        onClick = { pendingAction = { BlockedContent.unapproveArtist(artist.id) } },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.remove_approval))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ApprovedArtistsCodeDialog(
+    onVerified: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val creating = remember { !ApprovedArtistsPin.isSet }
+    val codeState = remember { TextFieldState() }
+    val repeatState = remember { TextFieldState() }
+    var error by remember { mutableStateOf<StringResource?>(null) }
+
+    fun submit() {
+        val code = codeState.text.toString()
+        if (creating) {
+            error =
+                when {
+                    code.length < ApprovedArtistsPin.MIN_LENGTH -> Res.string.approved_artists_code_short
+                    code != repeatState.text.toString() -> Res.string.approved_artists_code_mismatch
+                    else -> null
+                }
+            if (error == null) {
+                ApprovedArtistsPin.set(code)
+                onVerified()
+            }
+        } else if (ApprovedArtistsPin.verify(code)) {
+            onVerified()
+        } else {
+            error = Res.string.approved_artists_code_wrong
+        }
+    }
+
+    SettingsDialogSurface(onDismiss) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(if (creating) Res.string.approved_artists_code_set_title else Res.string.approved_artists_code_enter),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            if (creating) Text(stringResource(Res.string.approved_artists_code_set_desc))
+            OutlinedSecureTextField(
+                state = codeState,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(Res.string.approved_artists_code_hint)) },
+            )
+            if (creating) {
+                OutlinedSecureTextField(
+                    state = repeatState,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(Res.string.approved_artists_code_repeat_hint)) },
+                )
+            }
+            error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                TextButton(onClick = ::submit, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.done)) }
+            }
+        }
+    }
+}
+
+private const val MAX_RESULTS = 8
