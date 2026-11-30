@@ -31,16 +31,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.settings.ApprovedArtistIdResolver
 import com.metrolist.shared.settings.ApprovedArtistsPin
 import com.metrolist.shared.settings.ApprovedArtistsRemote
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -73,6 +76,20 @@ internal fun ApprovedArtistsPanel(
     val pathState = remember { TextFieldState(settings.approvedArtistsSourcePath) }
     val tokenState = remember { TextFieldState() }
     var sourceMessage by remember { mutableStateOf<SourceMessage?>(null) }
+
+    val clipboard = LocalClipboard.current
+    var resolving by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var resolved by remember { mutableStateOf<ApprovedArtistIdResolver.Result?>(null) }
+
+    fun resolveIds() {
+        scope.launch {
+            resolved = null
+            val result =
+                ApprovedArtistIdResolver.resolve(BlockedContent.approvedArtists()) { done, total -> resolving = done to total }
+            resolving = null
+            resolved = result
+        }
+    }
 
     fun refreshSource() {
         scope.launch {
@@ -212,6 +229,24 @@ internal fun ApprovedArtistsPanel(
             }
         }
 
+        if (fromSource) {
+            Text(stringResource(Res.string.approved_artists_resolve_desc), style = MaterialTheme.typography.bodyMedium)
+            val progress = resolving
+            if (progress != null) {
+                Text(stringResource(Res.string.approved_artists_resolve_progress, progress.first, progress.second))
+            } else {
+                TextButton(onClick = ::resolveIds, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.approved_artists_resolve))
+                }
+            }
+            resolved?.let { result ->
+                Text(stringResource(Res.string.approved_artists_resolve_done, result.resolved, result.total))
+                TextButton(
+                    onClick = { scope.launch { clipboard.setText(result.text) } },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.approved_artists_resolve_copy)) }
+            }
+        }
         if (ApprovedArtistsRemote.builtInUrl.isNotBlank()) {
             TextButton(onClick = ::refreshSource, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(Res.string.approved_artists_source_refresh))

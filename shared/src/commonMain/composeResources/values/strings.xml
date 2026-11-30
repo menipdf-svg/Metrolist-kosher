@@ -5812,4 +5812,9 @@
     <string name="approved_artists_source_invalid">Enter a repository as owner/name, a file path and a token.</string>
     <string name="approved_artists_source_loaded">Loaded %1$d approved artists.</string>
     <string name="approved_artists_source_failed">Could not load the list. The previous list stays in use.</string>
+    <string name="approved_artists_resolve">Check artist IDs</string>
+    <string name="approved_artists_resolve_desc">Looks up each listed artist in YouTube Music and builds a corrected file. This takes a few minutes.</string>
+    <string name="approved_artists_resolve_progress">Checking %1$d of %2$d</string>
+    <string name="approved_artists_resolve_done">Matched %1$d of %2$d artists. Copy the result into the file.</string>
+    <string name="approved_artists_resolve_copy">Copy result</string>
 </resources>
