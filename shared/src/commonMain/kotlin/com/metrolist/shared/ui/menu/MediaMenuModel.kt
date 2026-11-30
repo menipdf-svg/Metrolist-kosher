@@ -540,13 +540,14 @@ fun artistMediaMenuModel(
                         if (isApproved) MetrolistIcons.Filled.PersonRemove else MetrolistIcons.Filled.PersonAdd,
                         if (isApproved) removeApprovalLabel else approveArtistLabel,
                         onDismiss,
-                    ) {
-                        if (isApproved) {
-                            BlockedContent.unapproveArtist(artist.id)
-                        } else {
-                            BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail)
-                        }
-                    },
+                        onClick = {
+                            if (isApproved) {
+                                BlockedContent.unapproveArtist(artist.id)
+                            } else {
+                                BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail)
+                            }
+                        },
+                    ),
                     PlayerMenuAction(MetrolistIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
                     onToggleSubscription?.let {
                         action(
