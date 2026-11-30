@@ -5,8 +5,10 @@ import com.metrolist.shared.model.AlbumPage
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isNonMusicalVideo
@@ -350,6 +352,7 @@ data class SongBlockSnapshot internal constructor(
         when (item) {
             is ArtistItem -> isHiddenFromHome(item)
             is PlaylistItem -> approvedOnly && !item.isLocal
+            is PodcastItem, is EpisodeItem -> approvedOnly
             else -> false
         }
 
