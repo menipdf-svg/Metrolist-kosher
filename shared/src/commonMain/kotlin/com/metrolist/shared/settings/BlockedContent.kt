@@ -182,6 +182,16 @@ object BlockedContent {
         return if (snapshot.isApprovedOnly) visible.filterNot(snapshot::isHiddenFromHome) else visible
     }
 
+    // Search results. With approved-only mode on, artists that are not approved are hidden as well.
+    // Approving artists happens in settings and searches the repository directly.
+    fun filterSearchItems(
+        items: List<YTItem>,
+        snapshot: SongBlockSnapshot = snapshot(),
+    ): List<YTItem> {
+        val visible = filterItems(items, snapshot)
+        return if (snapshot.isApprovedOnly) visible.filterNot { it is ArtistItem && snapshot.isHiddenFromHome(it) } else visible
+    }
+
     fun filterPlayableSongs(
         songs: List<SongItem>,
         snapshot: SongBlockSnapshot = snapshot(),

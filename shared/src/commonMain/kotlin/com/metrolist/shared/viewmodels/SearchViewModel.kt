@@ -62,7 +62,7 @@ class SearchViewModel(
             }
         scope.launch {
             BlockedContent.version.drop(1).collect {
-                _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
+                _uiState.update { it.copy(recentSearchItems = BlockedContent.filterSearchItems(unfilteredRecentSearchItems)) }
                 val state = _uiState.value
                 val hideVideoSongs = Settings.shared.hideVideoSongs
                 val hidePodcasts = Settings.shared.hidePodcasts
@@ -90,7 +90,7 @@ class SearchViewModel(
         }
         if (saved.isNotBlank() && !SearchHistoryCodec.isJson(saved)) persistSearchHistory(history)
         unfilteredRecentSearchItems = loadRecentPlayedSearchSongs().orEmpty()
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(unfilteredRecentSearchItems)) }
+        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterSearchItems(unfilteredRecentSearchItems)) }
     }
 
     private fun persistSearchHistory(history: List<String>) {
@@ -114,7 +114,7 @@ class SearchViewModel(
                             state.copy(
                                 searchSuggestions =
                                     result.copy(
-                                        recommendedItems = BlockedContent.filterItems(result.recommendedItems),
+                                        recommendedItems = BlockedContent.filterSearchItems(result.recommendedItems),
                                     ),
                             )
                         }
@@ -559,7 +559,7 @@ class SearchViewModel(
     private fun updateRecentPlayedSearchSongs(items: List<YTItem>) {
         unfilteredRecentSearchItems = items
         saveRecentPlayedSearchSongs(items)
-        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterItems(items)) }
+        _uiState.update { it.copy(recentSearchItems = BlockedContent.filterSearchItems(items)) }
     }
 
     private fun loadRecentPlayedSearchSongs(): List<YTItem>? {
@@ -588,12 +588,12 @@ class SearchViewModel(
         copy(
             summaries =
                 summaries.mapNotNull { summary ->
-                    val items = BlockedContent.filterItems(summary.items)
+                    val items = BlockedContent.filterSearchItems(summary.items)
                     if (items.isEmpty()) null else summary.copy(items = items)
                 },
         )
 
-    private fun SearchResultPage.withoutBlockedItems(): SearchResultPage = copy(items = BlockedContent.filterItems(items))
+    private fun SearchResultPage.withoutBlockedItems(): SearchResultPage = copy(items = BlockedContent.filterSearchItems(items))
 
     @Serializable
     private data class PersistedSearchItems(
