@@ -286,6 +286,16 @@ android {
             keyAliasName.isNotBlank() &&
             keyPasswordVal.isNotBlank()
 
+    // A committed key keeps debug APKs signed identically on every CI runner, so they install as updates.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     if (hasReleaseSigning) {
         signingConfigs {
             create("release")
