@@ -6,6 +6,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.HomeSection
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isNonMusicalVideo
@@ -182,14 +183,15 @@ object BlockedContent {
         return if (snapshot.isApprovedOnly) visible.filterNot(snapshot::isHiddenFromHome) else visible
     }
 
-    // Search results. With approved-only mode on, artists that are not approved are hidden as well.
+    // Search results. With approved-only mode on, artists that are not approved and playlists the user
+    // did not create in the app are hidden as well.
     // Approving artists happens in settings and searches the repository directly.
     fun filterSearchItems(
         items: List<YTItem>,
         snapshot: SongBlockSnapshot = snapshot(),
     ): List<YTItem> {
         val visible = filterItems(items, snapshot)
-        return if (snapshot.isApprovedOnly) visible.filterNot { it is ArtistItem && snapshot.isHiddenFromHome(it) } else visible
+        return if (snapshot.isApprovedOnly) visible.filterNot { snapshot.isHiddenFromSearch(it) } else visible
     }
 
     fun filterPlayableSongs(
@@ -343,6 +345,13 @@ data class SongBlockSnapshot internal constructor(
     internal fun isArtistBlocked(artist: ArtistTiny): Boolean = artist.isBlockedBy(artistIds, artistNames)
 
     internal val isApprovedOnly: Boolean get() = approvedOnly
+
+    internal fun isHiddenFromSearch(item: YTItem): Boolean =
+        when (item) {
+            is ArtistItem -> isHiddenFromHome(item)
+            is PlaylistItem -> approvedOnly && !item.isLocal
+            else -> false
+        }
 
     internal fun isHiddenFromHome(item: YTItem): Boolean =
         approvedOnly &&
