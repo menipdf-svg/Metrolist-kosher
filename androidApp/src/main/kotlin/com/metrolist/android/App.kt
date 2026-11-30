@@ -171,6 +171,7 @@ class App :
         Timber.plant(AppFailureTree())
         instance = this
         AndroidContextProvider.applicationContext = applicationContext
+        ApprovedArtistsRemote.builtInUrl = BuildConfig.APPROVED_ARTISTS_LIST_URL
         val processName = currentProcessName()
         if (processName == packageName) {
             Settings.shared.hasCanvasToggle = true

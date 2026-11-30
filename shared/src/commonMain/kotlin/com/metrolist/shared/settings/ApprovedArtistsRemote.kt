@@ -27,8 +27,13 @@ object ApprovedArtistsRemote {
     private val channelIdPattern = Regex("(?<![A-Za-z0-9_-])UC[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])")
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Public file URL supplied by the build. When set it replaces the in-app source and needs no token. */
+    var builtInUrl: String = ""
+
     val isConfigured: Boolean
-        get() = Settings.shared.run { approvedArtistsSourceRepo.isNotBlank() && approvedArtistsSourceToken.isNotBlank() }
+        get() =
+            builtInUrl.isNotBlank() ||
+                Settings.shared.run { approvedArtistsSourceRepo.isNotBlank() && approvedArtistsSourceToken.isNotBlank() }
 
     fun isValidSource(
         repo: String,
@@ -60,14 +65,18 @@ object ApprovedArtistsRemote {
         val now = Clock.System.now().toEpochMilliseconds()
         if (!force && now - Settings.shared.approvedArtistsSourceUpdatedAt < REFRESH_INTERVAL_MS) return Result.success(null)
         return try {
-            val repo = Settings.shared.approvedArtistsSourceRepo
-            val path = Settings.shared.approvedArtistsSourcePath
-            check(isValidSource(repo, path)) { "Invalid approved artists source" }
             val response =
-                GlobalYouTube.client.get("$API_ROOT/$repo/contents/$path") {
-                    header(HttpHeaders.Authorization, "Bearer ${Settings.shared.approvedArtistsSourceToken}")
-                    header(HttpHeaders.Accept, "application/vnd.github.raw+json")
-                    header("X-GitHub-Api-Version", "2022-11-28")
+                if (builtInUrl.isNotBlank()) {
+                    GlobalYouTube.client.get(builtInUrl)
+                } else {
+                    val repo = Settings.shared.approvedArtistsSourceRepo
+                    val path = Settings.shared.approvedArtistsSourcePath
+                    check(isValidSource(repo, path)) { "Invalid approved artists source" }
+                    GlobalYouTube.client.get("$API_ROOT/$repo/contents/$path") {
+                        header(HttpHeaders.Authorization, "Bearer ${Settings.shared.approvedArtistsSourceToken}")
+                        header(HttpHeaders.Accept, "application/vnd.github.raw+json")
+                        header("X-GitHub-Api-Version", "2022-11-28")
+                    }
                 }
             check(response.status.isSuccess()) { "Approved artists request failed (${response.status.value})" }
             val body = response.bodyAsText()

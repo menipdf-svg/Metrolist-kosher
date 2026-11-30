@@ -212,6 +212,18 @@ internal fun ApprovedArtistsPanel(
             }
         }
 
+        if (ApprovedArtistsRemote.builtInUrl.isNotBlank()) {
+            TextButton(onClick = ::refreshSource, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.approved_artists_source_refresh))
+            }
+            sourceMessage?.let { message ->
+                Text(
+                    text = message.count?.let { stringResource(message.text, it) } ?: stringResource(message.text),
+                    color = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            return@Column
+        }
         Text(stringResource(Res.string.approved_artists_source_title), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(Res.string.approved_artists_source_desc),

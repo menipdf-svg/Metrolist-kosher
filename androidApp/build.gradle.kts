@@ -272,6 +272,11 @@ android {
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        buildConfigField(
+            "String",
+            "APPROVED_ARTISTS_LIST_URL",
+            "\"${providers.gradleProperty("approvedArtistsListUrl").getOrElse("")}\"",
+        )
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
