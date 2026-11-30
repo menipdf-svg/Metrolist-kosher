@@ -343,6 +343,7 @@ fun SettingsScreen(
             add(SettingsPageId.LYRICS_ROMANIZATION)
             add(SettingsPageId.HIDDEN_HOME_ITEMS)
             add(SettingsPageId.HIDDEN_LIBRARY_ITEMS)
+            add(SettingsPageId.APPROVED_ARTISTS)
             add(SettingsPageId.BLOCKED_ARTISTS)
             add(SettingsPageId.BLOCKED_SONGS)
             add(SettingsPageId.STORAGE)

@@ -175,6 +175,14 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     description = stringResource(Res.string.blocked_songs_desc),
                 )
             }
+            if (SettingsPageId.APPROVED_ARTISTS in host.availablePages) {
+                navigation(
+                    id = "approvedArtists",
+                    title = stringResource(Res.string.approved_artists),
+                    destination = SettingsPageId.APPROVED_ARTISTS,
+                    description = stringResource(Res.string.approved_artists_desc),
+                )
+            }
             if (SettingsPageId.BLOCKED_ARTISTS in host.availablePages) {
                 navigation(
                     id = "blockedArtists",
@@ -291,6 +299,75 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+
+    if (SettingsPageId.APPROVED_ARTISTS in host.availablePages) {
+        val approvedArtists = BlockedContent.approvedArtists()
+        page(
+            id = SettingsPageId.APPROVED_ARTISTS,
+            title = stringResource(Res.string.approved_artists),
+            subtitle = stringResource(Res.string.approved_artists_desc),
+            icon = MetrolistIcons.Filled.Verified,
+            tone = SettingsTone.GREEN,
+        ) {
+            group("approvedArtistsMode", stringResource(Res.string.approved_artists)) {
+                switch(
+                    id = "approvedArtistsOnly",
+                    title = stringResource(Res.string.approved_artists_only),
+                    description = stringResource(Res.string.approved_artists_only_desc),
+                    checked = settings.approvedArtistsOnly,
+                ) {
+                    settings.approvedArtistsOnly = it
+                    BlockedContent.contentFiltersChanged()
+                }
+                if (approvedArtists.isEmpty()) {
+                    action(
+                        id = "empty",
+                        title = stringResource(Res.string.approved_artists_empty),
+                        description = stringResource(Res.string.approved_artists_empty_desc),
+                        enabled = false,
+                        onClick = {},
+                    )
+                } else {
+                    items(
+                        remember(approvedArtists, host.onOpenArtist) {
+                            approvedArtists.map { artist ->
+                                SettingsItemRegistration(
+                                    id = "approvedArtist:${artist.id}",
+                                    title = artist.name,
+                                    control = SettingsControl.CUSTOM,
+                                    customContent = { onSettingValueChanged ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = artist.name,
+                                                modifier =
+                                                    Modifier.weight(1f).clickable {
+                                                        CollectionPreviews.record(ArtistTiny(artist.id, artist.name, artist.thumbnail))
+                                                        host.onOpenArtist(artist.id)
+                                                    },
+                                                style = MaterialTheme.typography.bodyLarge,
+                                            )
+                                            IconButton(
+                                                onClick = {
+                                                    BlockedContent.unapproveArtist(artist.id)
+                                                    onSettingValueChanged()
+                                                },
+                                                shapes = IconButtonDefaults.shapes(),
+                                            ) {
+                                                Icon(MetrolistIcons.Filled.Remove, stringResource(Res.string.remove_approval))
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        },
+                    )
                 }
             }
         }

@@ -1279,6 +1279,22 @@
     <string name="content_undo_hint">You can undo this in %1$s.</string>
     <!-- Translators: Settings navigation path; keep the separators. %1$s, %2$s and %3$s are page names. -->
     <string name="content_undo_path">%1$s > %2$s > %3$s</string>
+    <!-- Translators: Option or section label for the approved artists list in the settings. -->
+    <string name="approved_artists">Approved artists</string>
+    <!-- Translators: Supporting text beneath the approved artists option in the settings. -->
+    <string name="approved_artists_desc">Choose the only artists that can be played</string>
+    <!-- Translators: Switch label that limits playback to approved artists only. -->
+    <string name="approved_artists_only">Only approved artists</string>
+    <!-- Translators: Supporting text beneath the approved artists only switch. -->
+    <string name="approved_artists_only_desc">Hide and skip songs and albums by artists that are not on the approved list</string>
+    <!-- Translators: Empty-state message for the approved artists list in the settings. -->
+    <string name="approved_artists_empty">No approved artists</string>
+    <!-- Translators: Supporting text beneath the approved artists empty option in the settings. -->
+    <string name="approved_artists_empty_desc">Approve an artist from the artist menu to allow their music while the filter is on</string>
+    <!-- Translators: Action label in the artist menu that adds the artist to the approved list. -->
+    <string name="approve_artist">Approve artist</string>
+    <!-- Translators: Action label in the artist menu and settings that removes the artist from the approved list. -->
+    <string name="remove_approval">Remove approval</string>
     <!-- Translators: Option or section label for blocked artists in the settings. -->
     <string name="blocked_artists">Blocked artists</string>
     <!-- Translators: Supporting text beneath the blocked artists option in the settings. -->

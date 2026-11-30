@@ -42,6 +42,8 @@ object BlockedContent {
         val songIds: String,
         val dislikedIds: String,
         val artistIds: String,
+        val approvedArtists: String,
+        val approvedOnly: Boolean,
     )
 
     private class BlockLists(
@@ -64,6 +66,14 @@ object BlockedContent {
         val songs = storedSongs + (songIds - storedSongs.mapTo(mutableSetOf()) { it.id }).map { BlockedSong(it, it) }
         val artists = storedArtists + (artistIds - storedArtists.mapTo(mutableSetOf()) { it.id }).map { BlockedArtist(it, it) }
         val artistNames = artists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
+        val approvedArtists =
+            try {
+                json.decodeFromString<List<ApprovedArtist>>(sources.approvedArtists)
+            } catch (_: Exception) {
+                emptyList()
+            }
+        val approvedArtistIds = approvedArtists.map { it.id }.toSet()
+        val approvedArtistNames = approvedArtists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
     }
 
     private val cacheLock = SynchronizedObject()
@@ -78,6 +88,8 @@ object BlockedContent {
                 settings.blockedSongIds,
                 settings.dislikedSongIds,
                 settings.blockedArtistIds,
+                settings.approvedArtistsJson,
+                settings.approvedArtistsOnly,
             )
         return synchronized(cacheLock) {
             cachedLists?.takeIf { it.sources == sources } ?: BlockLists(sources).also { cachedLists = it }
@@ -93,6 +105,35 @@ object BlockedContent {
     fun songIds(): Set<String> = lists().songIds
 
     fun artistIds(): Set<String> = lists().artistIds
+
+    fun approvedArtists(): List<ApprovedArtist> = lists().approvedArtists
+
+    fun isArtistApproved(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in lists().approvedArtistIds
+
+    fun approveArtist(artist: ArtistTiny) {
+        val id = artist.id ?: return
+        approveArtist(id = id, name = artist.name, thumbnail = artist.thumbnail)
+    }
+
+    fun approveArtist(
+        id: String,
+        name: String,
+        thumbnail: String? = null,
+    ) {
+        if (id.isBlank()) return
+        val approved = ApprovedArtist(id = id, name = name.ifBlank { id }, thumbnail = thumbnail)
+        saveApprovedArtists(listOf(approved) + approvedArtists().filterNot { it.id == id })
+    }
+
+    fun unapproveArtist(artistId: String) {
+        if (artistId.isBlank()) return
+        saveApprovedArtists(approvedArtists().filterNot { it.id == artistId })
+    }
+
+    private fun saveApprovedArtists(artists: List<ApprovedArtist>) {
+        Settings.shared.approvedArtistsJson = json.encodeToString(artists.distinctBy { it.id })
+        _version.value += 1
+    }
 
     fun isSongBlocked(songId: String?): Boolean = !songId.isNullOrBlank() && songId in songIds()
 
@@ -117,6 +158,7 @@ object BlockedContent {
 
             is AlbumItem -> {
                 item.artists.any(snapshot::isArtistBlocked) ||
+                    snapshot.isOutsideApprovedArtists(item.artists) ||
                     (!Settings.shared.explicitOnly && Settings.shared.hideExplicit && item.isExplicit) ||
                     (Settings.shared.explicitOnly && !item.isExplicit) ||
                     AiSlopBlocklist.matches(item)
@@ -248,6 +290,9 @@ object BlockedContent {
             songIds = lists.songIds,
             artistIds = lists.artistIds,
             artistNames = lists.artistNames,
+            approvedOnly = Settings.shared.approvedArtistsOnly,
+            approvedArtistIds = lists.approvedArtistIds,
+            approvedArtistNames = lists.approvedArtistNames,
             explicitOnly = Settings.shared.explicitOnly,
             hideExplicit = Settings.shared.hideExplicit,
             hideVideoSongs = Settings.shared.hideVideoSongs,
@@ -265,6 +310,9 @@ data class SongBlockSnapshot internal constructor(
     private val songIds: Set<String>,
     private val artistIds: Set<String>,
     private val artistNames: Set<String>,
+    private val approvedOnly: Boolean,
+    private val approvedArtistIds: Set<String>,
+    private val approvedArtistNames: Set<String>,
     private val explicitOnly: Boolean,
     private val hideExplicit: Boolean,
     private val hideVideoSongs: Boolean,
@@ -276,10 +324,15 @@ data class SongBlockSnapshot internal constructor(
 ) {
     internal fun isArtistBlocked(artist: ArtistTiny): Boolean = artist.isBlockedBy(artistIds, artistNames)
 
+    // With approved-only mode on, content is allowed only when at least one of its artists is approved.
+    internal fun isOutsideApprovedArtists(artists: List<ArtistTiny>): Boolean =
+        approvedOnly && artists.none { it.isBlockedBy(approvedArtistIds, approvedArtistNames) }
+
     fun isBlocked(song: SongItem): Boolean {
         if (song.isUnavailable) return false
         return song.id in songIds ||
             song.artists.any { it.isBlockedBy(artistIds, artistNames) } ||
+            isOutsideApprovedArtists(song.artists) ||
             (!explicitOnly && hideExplicit && song.isExplicit) ||
             (explicitOnly && !song.isExplicit) ||
             (hideVideoSongs && song.isVideoSong) ||
@@ -299,6 +352,13 @@ data class BlockedSong(
     val id: String,
     val title: String,
     val artistNames: List<String> = emptyList(),
+    val thumbnail: String? = null,
+)
+
+@Serializable
+data class ApprovedArtist(
+    val id: String,
+    val name: String,
     val thumbnail: String? = null,
 )
 

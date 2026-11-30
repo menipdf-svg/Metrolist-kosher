@@ -1425,6 +1425,7 @@ fun MobileApp(
                                                         SettingsPageId.LYRICS_ROMANIZATION,
                                                         SettingsPageId.HIDDEN_HOME_ITEMS,
                                                         SettingsPageId.HIDDEN_LIBRARY_ITEMS,
+                                                        SettingsPageId.APPROVED_ARTISTS,
                                                         SettingsPageId.BLOCKED_ARTISTS,
                                                         SettingsPageId.BLOCKED_SONGS,
                                                         SettingsPageId.STORAGE,
