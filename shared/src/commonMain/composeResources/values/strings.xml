@@ -5800,4 +5800,16 @@
     <string name="car_lights_vivid_description">Boost saturation so soft theme colors stay colorful on LEDs</string>
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Push the current theme colors to the lights</string>
+    <string name="approved_artists_source_title">GitHub source</string>
+    <string name="approved_artists_source_desc">The approved list is read from a file in a GitHub repository, one channel ID per line. While a source is set, the list cannot be edited in the app.</string>
+    <string name="approved_artists_source_repo_hint">Repository (owner/name)</string>
+    <string name="approved_artists_source_path_hint">File path in the repository</string>
+    <string name="approved_artists_source_token_hint">Access token (read-only)</string>
+    <string name="approved_artists_source_token_saved">A token is saved. Leave empty to keep it.</string>
+    <string name="approved_artists_source_save">Save source</string>
+    <string name="approved_artists_source_clear">Remove source</string>
+    <string name="approved_artists_source_refresh">Refresh now</string>
+    <string name="approved_artists_source_invalid">Enter a repository as owner/name, a file path and a token.</string>
+    <string name="approved_artists_source_loaded">Loaded %1$d approved artists.</string>
+    <string name="approved_artists_source_failed">Could not load the list. The previous list stays in use.</string>
 </resources>

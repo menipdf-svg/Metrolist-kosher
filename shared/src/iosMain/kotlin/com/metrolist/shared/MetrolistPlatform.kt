@@ -11,6 +11,7 @@ import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
+import com.metrolist.shared.settings.ApprovedArtistsRemote
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -58,6 +59,9 @@ object MetrolistPlatform {
         val startupScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         startupScope.launch {
             BlockedContent.refreshAiSlopBlocklist()
+        }
+        startupScope.launch {
+            ApprovedArtistsRemote.refresh()
         }
         startupScope.launch {
             runCatching {

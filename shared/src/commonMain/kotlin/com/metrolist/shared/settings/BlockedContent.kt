@@ -119,13 +119,13 @@ object BlockedContent {
         name: String,
         thumbnail: String? = null,
     ) {
-        if (id.isBlank()) return
+        if (id.isBlank() || ApprovedArtistsRemote.isConfigured) return
         val approved = ApprovedArtist(id = id, name = name.ifBlank { id }, thumbnail = thumbnail)
         saveApprovedArtists(listOf(approved) + approvedArtists().filterNot { it.id == id })
     }
 
     fun unapproveArtist(artistId: String) {
-        if (artistId.isBlank()) return
+        if (artistId.isBlank() || ApprovedArtistsRemote.isConfigured) return
         saveApprovedArtists(approvedArtists().filterNot { it.id == artistId })
     }
 
