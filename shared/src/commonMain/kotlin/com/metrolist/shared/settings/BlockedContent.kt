@@ -172,6 +172,16 @@ object BlockedContent {
         snapshot: SongBlockSnapshot = snapshot(),
     ): List<SongItem> = songs.filterNot(snapshot::isBlocked)
 
+    // Home and browse pages. With approved-only mode on, only songs, albums and approved artists remain,
+    // since playlists, mixes and podcasts cannot be checked for unapproved artists.
+    fun filterHomeItems(
+        items: List<YTItem>,
+        snapshot: SongBlockSnapshot = snapshot(),
+    ): List<YTItem> {
+        val visible = filterItems(items, snapshot)
+        return if (snapshot.isApprovedOnly) visible.filterNot(snapshot::isHiddenFromHome) else visible
+    }
+
     fun filterPlayableSongs(
         songs: List<SongItem>,
         snapshot: SongBlockSnapshot = snapshot(),
@@ -207,7 +217,7 @@ object BlockedContent {
         sections
             .mapNotNull { section ->
                 if (Settings.shared.hidePodcasts && section.browseId.isPodcastBrowseId()) return@mapNotNull null
-                val items = filterItems(section.items, snapshot)
+                val items = filterHomeItems(section.items, snapshot)
                 if (items.isEmpty() && section.continuation == null) null else section.copy(items = items)
             }
 
@@ -321,6 +331,16 @@ data class SongBlockSnapshot internal constructor(
     private val aiSlopBlocklist: AiSlopBlockSnapshot,
 ) {
     internal fun isArtistBlocked(artist: ArtistTiny): Boolean = artist.isBlockedBy(artistIds, artistNames)
+
+    internal val isApprovedOnly: Boolean get() = approvedOnly
+
+    internal fun isHiddenFromHome(item: YTItem): Boolean =
+        approvedOnly &&
+            when (item) {
+                is SongItem, is AlbumItem -> false
+                is ArtistItem -> !ArtistTiny(item.id, item.title).isBlockedBy(approvedArtistIds, approvedArtistNames)
+                else -> true
+            }
 
     // With approved-only mode on, content is allowed only when at least one of its artists is approved.
     internal fun isOutsideApprovedArtists(artists: List<ArtistTiny>): Boolean =

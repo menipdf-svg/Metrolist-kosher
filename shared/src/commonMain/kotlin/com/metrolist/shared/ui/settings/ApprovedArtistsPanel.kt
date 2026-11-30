@@ -44,7 +44,12 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class ArtistSearchStatus { IDLE, LOADING, DONE, FAILED }
+private enum class ArtistSearchStatus {
+    IDLE,
+    LOADING,
+    DONE,
+    FAILED,
+}
 
 /** Lets the user search artists and manage the approved list; every change needs the code. */
 @Composable
@@ -132,7 +137,8 @@ internal fun ApprovedArtistsPanel(
         }
         when (status) {
             ArtistSearchStatus.LOADING -> Text("…")
-            ArtistSearchStatus.FAILED -> Text(stringResource(Res.string.approved_artists_search_failed), color = MaterialTheme.colorScheme.error)
+            ArtistSearchStatus.FAILED ->
+                Text(stringResource(Res.string.approved_artists_search_failed), color = MaterialTheme.colorScheme.error)
             ArtistSearchStatus.DONE ->
                 if (results.isEmpty()) {
                     Text(stringResource(Res.string.approved_artists_no_results))
@@ -148,7 +154,9 @@ internal fun ApprovedArtistsPanel(
                 } else {
                     TextButton(
                         onClick = {
-                            pendingAction = { BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail) }
+                            pendingAction = {
+                                BlockedContent.approveArtist(id = artist.id, name = artist.title, thumbnail = artist.thumbnail)
+                            }
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(Res.string.approved_artists_approve)) }

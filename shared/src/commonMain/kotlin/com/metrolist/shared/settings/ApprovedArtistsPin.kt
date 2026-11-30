@@ -16,7 +16,8 @@ object ApprovedArtistsPin {
         Settings.shared.approvedArtistsPinHash = hash(salt, code)
     }
 
-    fun verify(code: String): Boolean = isSet && hash(Settings.shared.approvedArtistsPinSalt, code) == Settings.shared.approvedArtistsPinHash
+    fun verify(code: String): Boolean =
+        isSet && hash(Settings.shared.approvedArtistsPinSalt, code) == Settings.shared.approvedArtistsPinHash
 
     private fun hash(
         salt: String,

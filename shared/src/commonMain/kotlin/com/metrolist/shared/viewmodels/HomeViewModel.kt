@@ -2380,18 +2380,18 @@ internal fun HomeViewModel.HomeUiState.withoutBlockedContent(): HomeViewModel.Ho
         discoverySections = BlockedContent.filterSections(discoverySections, snapshot),
         chips = chips.filterPodcastChips(Settings.shared.hidePodcasts),
         trending = BlockedContent.filterSongs(trending, snapshot),
-        albumCharts = BlockedContent.filterItems(albumCharts, snapshot).filterIsInstance<AlbumItem>(),
+        albumCharts = BlockedContent.filterHomeItems(albumCharts, snapshot).filterIsInstance<AlbumItem>(),
         quickPicks = BlockedContent.filterSongs(quickPicks, snapshot),
-        speedDialItems = BlockedContent.filterItems(speedDialItems, snapshot),
-        newReleases = BlockedContent.filterItems(newReleases, snapshot).filterIsInstance<AlbumItem>(),
+        speedDialItems = BlockedContent.filterHomeItems(speedDialItems, snapshot),
+        newReleases = BlockedContent.filterHomeItems(newReleases, snapshot).filterIsInstance<AlbumItem>(),
         keepListening = BlockedContent.filterSongs(keepListening, snapshot),
         forgottenFavorites = BlockedContent.filterSongs(forgottenFavorites, snapshot),
-        communityPlaylist = BlockedContent.filterItems(communityPlaylist, snapshot).filterIsInstance<PlaylistItem>(),
-        recapPlaylists = BlockedContent.filterItems(recapPlaylists, snapshot).filterIsInstance<PlaylistItem>(),
-        podcasts = BlockedContent.filterItems(podcasts, snapshot).filterIsInstance<PodcastItem>(),
+        communityPlaylist = BlockedContent.filterHomeItems(communityPlaylist, snapshot).filterIsInstance<PlaylistItem>(),
+        recapPlaylists = BlockedContent.filterHomeItems(recapPlaylists, snapshot).filterIsInstance<PlaylistItem>(),
+        podcasts = BlockedContent.filterHomeItems(podcasts, snapshot).filterIsInstance<PodcastItem>(),
         similarRecommendations =
             similarRecommendations.mapNotNull { recommendation ->
-                val items = BlockedContent.filterItems(recommendation.items, snapshot)
+                val items = BlockedContent.filterHomeItems(recommendation.items, snapshot)
                 if (BlockedContent.isBlocked(recommendation.artist, snapshot) || items.isEmpty()) {
                     null
                 } else {
