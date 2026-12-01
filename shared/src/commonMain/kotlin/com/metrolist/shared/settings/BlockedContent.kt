@@ -242,14 +242,17 @@ object BlockedContent {
             artistAlbums = filterItems(page.artistAlbums).filterIsInstance<AlbumItem>(),
         )
 
-    // Albums on an artist's own browse page carry no artist credit, so they take the artist the page belongs to.
+    // Albums on an artist's own browse page carry no linked artist credit (a localized type label such as the Hebrew
+    // word for album is read as an artist name), so they take the artist the page belongs to.
     fun attributeToBrowseOwner(
         items: List<YTItem>,
         browseId: String?,
     ): List<YTItem> {
-        val ownerId = browseId?.let { artistChannelId.find(it)?.value } ?: return items
+        val ownerId = browseId?.takeIf { it.startsWith("MPAD") }?.let { artistChannelId.find(it)?.value } ?: return items
         val owner = listOf(ArtistTiny(ownerId, ""))
-        return items.map { if (it is AlbumItem && it.artists.isEmpty()) it.copy(artists = owner) else it }
+        return items.map { item ->
+            if (item is AlbumItem && item.artists.none { !it.id.isNullOrBlank() }) item.copy(artists = owner) else item
+        }
     }
 
     fun filterArtistPage(page: ArtistPageResult): ArtistPageResult = page.copy(sections = filterItemSections(page.sections))
