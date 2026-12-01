@@ -460,6 +460,7 @@ object MetrolistIconsFilled {
         materialSymbol(
             name = "Filled.SkipNext",
             pathData = "M660-240v-480h80v480h-80Zm-440 0v-480l360 240-360 240Z",
+            autoMirror = true,
         )
     }
 
