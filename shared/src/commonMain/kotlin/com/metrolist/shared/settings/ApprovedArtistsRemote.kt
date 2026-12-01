@@ -20,11 +20,14 @@ object ApprovedArtistsRemote {
     private const val TAG = "ApprovedArtistsRemote"
     private const val API_ROOT = "https://api.github.com/repos"
     private const val MAX_RESPONSE_CHARACTERS = 1024 * 1024
+    private const val BLOCKED_SONGS_FILE = "blocked-songs.txt"
     private const val REFRESH_INTERVAL_MS = 10L * 60L * 1_000L
 
     private val repoPattern = Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
     private val pathPattern = Regex("[A-Za-z0-9_./-]+")
     private val channelIdPattern = Regex("(?<![A-Za-z0-9_-])UC[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])")
+    private val videoIdPattern = Regex("[A-Za-z0-9_-]{11}")
+    private val videoLinkPattern = Regex("(?:[?&]v=|youtu\\.be/)([A-Za-z0-9_-]{11})")
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Public file URL supplied by the build. When set it replaces the in-app source and needs no token. */
@@ -86,6 +89,7 @@ object ApprovedArtistsRemote {
             Settings.shared.approvedArtistsJson = json.encodeToString(artists)
             Settings.shared.approvedArtistsSourceUpdatedAt = now
             BlockedContent.contentFiltersChanged()
+            refreshBlockedSongs()
             Result.success(artists.size)
         } catch (e: CancellationException) {
             throw e
@@ -94,6 +98,42 @@ object ApprovedArtistsRemote {
             Result.failure(e)
         }
     }
+
+    /** The blocked songs file sits next to the approved artists file. Failures keep the previous list. */
+    private suspend fun refreshBlockedSongs() {
+        if (builtInUrl.isBlank()) return
+        try {
+            val response = GlobalYouTube.client.get(builtInUrl.substringBeforeLast('/') + "/" + BLOCKED_SONGS_FILE)
+            // A missing file means no songs are blocked remotely.
+            val ids =
+                if (response.status.value == 404) {
+                    emptyList()
+                } else {
+                    check(response.status.isSuccess()) { "Blocked songs request failed (${response.status.value})" }
+                    val body = response.bodyAsText()
+                    check(body.length <= MAX_RESPONSE_CHARACTERS) { "Blocked songs file is too large" }
+                    parseBlockedSongIds(body)
+                }
+            Settings.shared.remoteBlockedSongIds = ids.joinToString(",")
+            BlockedContent.contentFiltersChanged()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Blocked songs refresh failed; keeping the previous list", e)
+        }
+    }
+
+    /** One song per line, as a video ID or a YouTube link, optionally followed by a title. Lines starting with # are ignored. */
+    internal fun parseBlockedSongIds(text: String): List<String> =
+        text
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .mapNotNull { line ->
+                videoLinkPattern.find(line)?.groupValues?.get(1)
+                    ?: line.substringBefore(' ').takeIf { videoIdPattern.matches(it) }
+            }.distinct()
+            .toList()
 
     internal fun parse(text: String): List<ApprovedArtist> =
         text

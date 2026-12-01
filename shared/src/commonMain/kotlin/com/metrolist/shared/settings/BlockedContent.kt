@@ -47,6 +47,7 @@ object BlockedContent {
         val artistIds: String,
         val approvedArtists: String,
         val approvedOnly: Boolean,
+        val remoteSongIds: String,
     )
 
     private class BlockLists(
@@ -64,9 +65,10 @@ object BlockedContent {
             } catch (_: Exception) {
                 emptyList()
             }
-        val songIds = csvSet(sources.songIds) + csvSet(sources.dislikedIds) + storedSongs.map { it.id }
+        val localSongIds = csvSet(sources.songIds) + csvSet(sources.dislikedIds) + storedSongs.map { it.id }
+        val songIds = localSongIds + csvSet(sources.remoteSongIds)
         val artistIds = csvSet(sources.artistIds) + storedArtists.map { it.id }
-        val songs = storedSongs + (songIds - storedSongs.mapTo(mutableSetOf()) { it.id }).map { BlockedSong(it, it) }
+        val songs = storedSongs + (localSongIds - storedSongs.mapTo(mutableSetOf()) { it.id }).map { BlockedSong(it, it) }
         val artists = storedArtists + (artistIds - storedArtists.mapTo(mutableSetOf()) { it.id }).map { BlockedArtist(it, it) }
         val artistNames = artists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
         val approvedArtists =
@@ -93,6 +95,7 @@ object BlockedContent {
                 settings.blockedArtistIds,
                 settings.approvedArtistsJson,
                 settings.approvedArtistsOnly,
+                settings.remoteBlockedSongIds,
             )
         return synchronized(cacheLock) {
             cachedLists?.takeIf { it.sources == sources } ?: BlockLists(sources).also { cachedLists = it }

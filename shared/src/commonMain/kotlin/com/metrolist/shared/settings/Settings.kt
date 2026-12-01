@@ -870,6 +870,7 @@ class Settings(
     var approvedArtistsSourcePath by preference("")
     var approvedArtistsSourceToken by preference("")
     var approvedArtistsSourceUpdatedAt by preference(0L)
+    var remoteBlockedSongIds by preference("")
     var lastLibraryRefreshEpoch by preference(LastLibraryRefreshEpochKey, 0L)
     var lastLibraryRefreshAccount by preference(LastLibraryRefreshAccountKey, "")
     var lastRemoteLibraryItemKeysJson by preference(LastRemoteLibraryItemKeysJsonKey, "[]")
@@ -1432,6 +1433,7 @@ class Settings(
                     "aiSlopBlocklistCache",
                     "aiSlopBlocklistUpdatedAt",
                     "approvedArtistsSourceUpdatedAt",
+                    "remoteBlockedSongIds",
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     CarLightsDeviceAddressKey,
