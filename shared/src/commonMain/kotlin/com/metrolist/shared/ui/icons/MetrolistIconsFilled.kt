@@ -73,6 +73,7 @@ object MetrolistIconsFilled {
         materialSymbol(
             name = "Filled.ChevronLeft",
             pathData = "M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z",
+            autoMirror = true,
         )
     }
 
@@ -80,6 +81,7 @@ object MetrolistIconsFilled {
         materialSymbol(
             name = "Filled.ChevronRight",
             pathData = "M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z",
+            autoMirror = true,
         )
     }
 

@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.statistics
 
+import com.metrolist.shared.settings.FORK_HEBREW_LANGUAGE_TAG
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
@@ -15,7 +16,9 @@ import java.util.Locale
 internal actual class StatisticsFormatter actual constructor(
     languageTag: String?,
 ) {
-    private val locale = languageTag?.let(Locale::forLanguageTag) ?: Locale.getDefault()
+    // The fork's Hebrew catalog uses an unused language tag that has no date or number data, so formatting follows Hebrew.
+    private val locale =
+        languageTag?.let { Locale.forLanguageTag(if (it == FORK_HEBREW_LANGUAGE_TAG) "he" else it) } ?: Locale.getDefault()
     private val numbers = NumberFormat.getIntegerInstance(locale)
     private val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale))
     private val hours = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale))
