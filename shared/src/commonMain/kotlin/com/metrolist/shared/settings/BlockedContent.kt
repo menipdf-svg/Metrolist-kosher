@@ -234,6 +234,7 @@ object BlockedContent {
         sections
             .mapNotNull { section ->
                 if (Settings.shared.hidePodcasts && section.browseId.isPodcastBrowseId()) return@mapNotNull null
+                if (snapshot.isHeadedByUnapprovedArtist(section.headerBrowseId)) return@mapNotNull null
                 val items = filterHomeItems(section.items, snapshot)
                 if (items.isEmpty() && section.continuation == null) null else section.copy(items = items)
             }
@@ -366,6 +367,11 @@ data class SongBlockSnapshot internal constructor(
     internal fun isArtistBlocked(artist: ArtistTiny): Boolean = artist.isBlockedBy(artistIds, artistNames)
 
     internal val isApprovedOnly: Boolean get() = approvedOnly
+
+    // "Similar to <artist>" shelves carry the artist's name and photo in their header even when the items are approved.
+    internal fun isHeadedByUnapprovedArtist(headerBrowseId: String?): Boolean =
+        approvedOnly && headerBrowseId != null && artistChannelId.matches(headerBrowseId) &&
+            !ArtistTiny(headerBrowseId, "").isBlockedBy(approvedArtistIds, approvedArtistNames)
 
     internal fun isHiddenFromSearch(item: YTItem): Boolean =
         when (item) {
