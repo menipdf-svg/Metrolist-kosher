@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="songs">שירים</string>
+    <string name="artists">זמרים</string>
+    <string name="albums">אלבומים</string>
+    <string name="playlists">פלייליסטים</string>
+    <string name="history">היסטוריית האזנה</string>
+    <string name="search">חיפוש</string>
+    <string name="retry">נסה שוב</string>
+    <string name="play">נגן</string>
+    <string name="pause">השהה</string>
+    <string name="share">שתף</string>
+    <string name="delete">מחק</string>
+    <string name="save">שמור</string>
+    <string name="settings">הגדרות</string>
+    <string name="queue">תור</string>
+    <string name="back">חזרה</string>
+    <string name="loading">טוען…</string>
+    <string name="ok">אישור</string>
+    <string name="cancel">ביטול</string>
+    <string name="close">סגור</string>
+    <string name="library">הספרייה</string>
+</resources>
