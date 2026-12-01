@@ -242,6 +242,16 @@ object BlockedContent {
             artistAlbums = filterItems(page.artistAlbums).filterIsInstance<AlbumItem>(),
         )
 
+    // Albums on an artist's own browse page carry no artist credit, so they take the artist the page belongs to.
+    fun attributeToBrowseOwner(
+        items: List<YTItem>,
+        browseId: String?,
+    ): List<YTItem> {
+        val ownerId = browseId?.let { artistChannelId.find(it)?.value } ?: return items
+        val owner = listOf(ArtistTiny(ownerId, ""))
+        return items.map { if (it is AlbumItem && it.artists.isEmpty()) it.copy(artists = owner) else it }
+    }
+
     fun filterArtistPage(page: ArtistPageResult): ArtistPageResult = page.copy(sections = filterItemSections(page.sections))
 
     fun contentFiltersChanged() {
@@ -416,5 +426,7 @@ private fun ArtistTiny.isBlockedBy(
     val id = id?.takeIf(String::isNotBlank)
     return if (id != null) id in artistIds else name.normalizedArtistName() in artistNames
 }
+
+private val artistChannelId = Regex("UC[A-Za-z0-9_-]{22}")
 
 private fun String.normalizedArtistName(): String = trim().lowercase()

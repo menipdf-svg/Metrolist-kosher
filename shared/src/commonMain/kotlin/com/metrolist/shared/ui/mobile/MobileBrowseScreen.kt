@@ -16,9 +16,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
-import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
-import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
@@ -66,7 +64,7 @@ internal fun MobileBrowseScreen(
     val page = model.page
 
     BrowseContent(
-        page = remember(page, blockedVersion) { page.filteredFor(destination.id) },
+        page = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) },
         browseId = destination.id,
         isLoading = model.isLoading,
         isLoadingMore = model.isLoadingMore,
@@ -127,31 +125,5 @@ internal fun MobileLocalShelfScreen(
         onAlbumPlay = onAlbumPlay,
         contentPadding = PaddingValues(bottom = bottomContentPadding),
         modifier = modifier,
-    )
-}
-
-private val artistChannelId = Regex("UC[A-Za-z0-9_-]{22}")
-
-// Albums listed on an artist's own page carry no artist credit, so they are attributed to that artist
-// and the approved-artists filter can judge them.
-private fun BrowsePageData.filteredFor(browseId: String): BrowsePageData {
-    val ownerId = artistChannelId.find(browseId)?.value
-    val owner = listOf(ArtistTiny(ownerId, ""))
-    return copy(
-        sections =
-            BlockedContent.filterSections(
-                if (ownerId == null) {
-                    sections
-                } else {
-                    sections.map { section ->
-                        section.copy(
-                            items =
-                                section.items.map { item ->
-                                    if (item is AlbumItem && item.artists.isEmpty()) item.copy(artists = owner) else item
-                                },
-                        )
-                    }
-                },
-            ),
     )
 }

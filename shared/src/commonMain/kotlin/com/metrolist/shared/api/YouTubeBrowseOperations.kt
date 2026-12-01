@@ -212,7 +212,10 @@ internal class YouTubeBrowseOperations(
 
                 BrowsePageData(
                     title = title ?: response.pageTitle(),
-                    sections = BlockedContent.filterSections(sections),
+                    sections =
+                        BlockedContent.filterSections(
+                            sections.map { it.copy(items = BlockedContent.attributeToBrowseOwner(it.items, browseId)) },
+                        ),
                     continuation = primarySectionList?.continuationToken() ?: secondarySectionList?.continuationToken(),
                 )
             } catch (e: CancellationException) {
@@ -326,10 +329,14 @@ internal class YouTubeBrowseOperations(
     suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean,
+        browseId: String? = null,
     ): YouTubeDataPage<YTItem> =
         withContext(responseDecodeDispatcher) {
             val page = shelfPager().loadPage(token, setLogin)
-            return@withContext YouTubeDataPage(BlockedContent.filterItems(page.items), page.continuation)
+            return@withContext YouTubeDataPage(
+                BlockedContent.filterItems(BlockedContent.attributeToBrowseOwner(page.items, browseId)),
+                page.continuation,
+            )
         }
 
     private suspend fun browseContinuation(
