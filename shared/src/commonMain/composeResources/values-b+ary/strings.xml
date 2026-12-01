@@ -94,7 +94,7 @@
   <string name="refetch">טען מחדש</string>
   <string name="share">שיתוף</string>
   <string name="delete">מחיקה</string>
-  <string name="remove_from_queue">הסרה מ\'הבאים בתור\'</string>
+  <string name="remove_from_queue">הסרה מ'הבאים בתור'</string>
   <string name="search_online">חיפוש באינטרנט</string>
   <string name="search_online_short">מקוון</string>
   <string name="sort_by_create_date">תאריך הוספה</string>
@@ -176,7 +176,7 @@
   <string name="sleep_timer_finish_current_song">עצירה בסוף השיר הנוכחי עם סיום הטיימר</string>
   <string name="sleep_timer_set_default">הגדר כברירת מחדל</string>
   <string name="error_unknown">שגיאה לא ידועה</string>
-  <string name="action_like">סימון כ\'אהבתי\'</string>
+  <string name="action_like">סימון כ'אהבתי'</string>
   <string name="repeat_mode_off">מצב חזרה כבוי</string>
   <string name="repeat_mode_one">חזרה על השיר הנוכחי</string>
   <string name="repeat_mode_all">חזרה על התור</string>
