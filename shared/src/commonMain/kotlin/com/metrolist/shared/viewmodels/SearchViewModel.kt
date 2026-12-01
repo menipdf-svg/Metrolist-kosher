@@ -114,6 +114,7 @@ class SearchViewModel(
                             state.copy(
                                 searchSuggestions =
                                     result.copy(
+                                        queries = BlockedContent.filterSearchQueries(result.queries),
                                         recommendedItems = BlockedContent.filterSearchItems(result.recommendedItems),
                                     ),
                             )

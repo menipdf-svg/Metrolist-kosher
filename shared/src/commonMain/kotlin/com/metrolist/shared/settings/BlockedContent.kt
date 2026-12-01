@@ -242,6 +242,9 @@ object BlockedContent {
             artistAlbums = filterItems(page.artistAlbums).filterIsInstance<AlbumItem>(),
         )
 
+    // Suggested queries are plain text that cannot be matched to an artist, so none are shown in approved-only mode.
+    fun filterSearchQueries(queries: List<String>): List<String> = if (snapshot().isApprovedOnly) emptyList() else queries
+
     // Albums on an artist's own browse page carry no linked artist credit (a localized type label such as the Hebrew
     // word for album is read as an artist name), so they take the artist the page belongs to.
     fun attributeToBrowseOwner(
