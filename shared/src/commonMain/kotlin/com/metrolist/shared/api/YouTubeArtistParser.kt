@@ -268,6 +268,7 @@ internal object YouTubeArtistParser {
 
         val sections = parsed.sections.toMutableMap()
         sections["header"] = listOf(artistInfo)
+        // A localized type label such as the Hebrew word for single is parsed as an unlinked artist, so only linked credits count.
         val albumArtists = if (title.isNotBlank()) listOf(ArtistTiny(channelId, title, artistThumbnail)) else emptyList()
         sections.forEach { (key, items) ->
             sections[key] =
@@ -289,13 +290,17 @@ internal object YouTubeArtistParser {
                         is AlbumItem -> {
                             item.copy(
                                 artists =
-                                    item.artists.ifEmpty { albumArtists }.map { artist ->
-                                        if (artist.name == title && artist.thumbnail == null) {
-                                            artist.copy(thumbnail = artistThumbnail)
-                                        } else {
-                                            artist
-                                        }
-                                    },
+                                    item.artists
+                                        .takeIf { credits -> credits.any { !it.id.isNullOrBlank() } }
+                                        .orEmpty()
+                                        .ifEmpty { albumArtists }
+                                        .map { artist ->
+                                            if (artist.name == title && artist.thumbnail == null) {
+                                                artist.copy(thumbnail = artistThumbnail)
+                                            } else {
+                                                artist
+                                            }
+                                        },
                             )
                         }
 
