@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <string name="home">דף הבית</string>
+  <string name="home">בית</string>
   <string name="offline_mode">מצב לא מקוון</string>
   <string name="songs">שירים</string>
-  <string name="artists">אומנים</string>
+  <string name="artists">אמנים</string>
   <string name="verified_artists">אמנים מאומתים</string>
   <string name="albums">אלבומים</string>
   <string name="playlists">פלייליסטים</string>
@@ -32,14 +32,14 @@
   <string name="search">חיפוש</string>
   <string name="search_library">חיפוש בספרייה</string>
   <string name="filter_library">ספרייה</string>
-  <string name="filter_downloaded">ההורדה בוצעה</string>
+  <string name="filter_downloaded">הורדו</string>
   <string name="filter_all">הכל</string>
   <string name="filter_videos">סרטונים</string>
   <string name="filter_community_playlists">פלייליסטים קהילתיים</string>
   <string name="filter_featured_playlists">פלייליסטים נבחרים</string>
   <string name="other_versions">גרסאות אחרות</string>
   <string name="liked_songs">שירים שאהבתי</string>
-  <string name="downloaded_songs">שירים שהורדת</string>
+  <string name="downloaded_songs">שירים שהורדתי</string>
   <string name="retry">ניסיון נוסף</string>
   <string name="shuffle">הפעלה אקראית</string>
   <string name="reset">איפוס</string>
@@ -50,7 +50,7 @@
   <string name="start_radio">התחל רדיו</string>
   <string name="play">הפעלה</string>
   <string name="pause">השהיה</string>
-  <string name="play_next">לסרטון הבא</string>
+  <string name="play_next">נגן הבא</string>
   <string name="add_to_queue">הוספה לרשימת הבאים בתור</string>
   <string name="add_to_library">הוספה לספרייה</string>
   <string name="remove_from_library">הסרה מהספרייה</string>
@@ -107,7 +107,7 @@
   <string name="sample_rate">קצב דגימה</string>
   <string name="loudness">עוצמת קול</string>
   <string name="loudness_value">%1$s dB</string>
-  <string name="volume">עוצמת הקול</string>
+  <string name="volume">עוצמת שמע</string>
   <string name="file_size">גודל קובץ</string>
   <string name="unknown">לא ידוע</string>
   <string name="copied">הועתק ללוח</string>
@@ -162,14 +162,14 @@
     <item quantity="two">%1$d שנים</item>
     <item quantity="other">%1$d שנים</item>
   </plurals>
-  <string name="undo">ביטול</string>
+  <string name="undo">בטל</string>
   <string name="lyrics_not_found">לא נמצאו מילים</string>
   <string name="sleep_timer">טיימר לשינה</string>
   <string name="sleep_timer_end_current_song">סוף השיר הנוכחי</string>
   <string name="sleep_timer_fade_out">עמעום בדקה האחרונה</string>
   <string name="sleep_timer_fade_out_enabled">הצליל יעומעם במהלך הדקה האחרונה.</string>
   <string name="sleep_timer_remaining">נותר: %1$s</string>
-  <string name="sleep_timer_cancel">ביטול הטייימר</string>
+  <string name="sleep_timer_cancel">בטל טיימר</string>
   <string name="sleep_timer_hour">שעה</string>
   <string name="sleep_timer_minute">דקה</string>
   <string name="sleep_timer_advanced_options">אפשרויות מתקדמות</string>
@@ -209,7 +209,7 @@
   <string name="audio_quality_high">גבוהה</string>
   <string name="audio_quality_low">נמוכה</string>
   <string name="queue">תור</string>
-  <string name="now_playing">מה שומעים עכשיו?</string>
+  <string name="now_playing">מתנגן כעת</string>
   <string name="persistent_queue">שחזור תור בהפעלה</string>
   <string name="persistent_queue_desc">שחזור התור האחרון בעת הפעלת האפליקציה</string>
   <string name="auto_load_more">הוספת שירים דומים אוטומטית</string>
@@ -378,7 +378,7 @@
   <string name="discord_refresh_rpc_description">שליחה חוזרת של הנוכחות הנוכחית שלכם ל-Discord</string>
   <string name="discord_refresh_rate_limited">המתינו רגע לפני רענון נוסף</string>
   <string name="discord_refresh_error">רענון הנוכחות נכשל</string>
-  <string name="advanced">הגדרות מתקדמות</string>
+  <string name="advanced">מתקדם</string>
   <string name="integration_on">מופעל</string>
   <string name="integration_off">כבוי</string>
   <string name="integration_on_account">פועל · %1$s</string>
@@ -390,7 +390,7 @@
   <string name="settings_interface">ממשק</string>
   <string name="settings_playback">הפעלה</string>
   <string name="settings_player_audio_description">שמע, מעברים, תור</string>
-  <string name="settings_sound">סאונד</string>
+  <string name="settings_sound">צליל</string>
   <string name="track_transition_fade_desc">מעבר הדרגתי וחלק בין השיר הנוכחי לשיר הבא</string>
   <string name="settings_content_title">תוכן</string>
   <string name="settings_content_description">שפה, פיד, גילוי</string>
@@ -420,7 +420,7 @@
   <string name="settings_search_no_results">לא נמצאו הגדרות</string>
   <string name="settings_search_no_results_desc">אין תוצאות עבור "%1$s"</string>
   <string name="search_no_results">לא נמצאו תוצאות</string>
-  <string name="back">הקודם</string>
+  <string name="back">חזרה</string>
   <string name="appearance_title">נראות</string>
   <string name="appearance_theme">עיצוב</string>
   <string name="appearance_style">סגנון</string>
@@ -520,7 +520,7 @@
   <string name="lyrics_provider_paxsenix_description">Paxsenix מחפש ב-Apple Music ומאחזר מילים מסונכרנות לפי מילה, ווקאל רקע ותעתיקים</string>
   <string name="lyrics_provider_lyrics_plus_description">מקור רב-מנועי עם תזמון לפי מילה או שורה, תפקידי זמרים, ווקאל רקע ותעתיקים</string>
   <string name="lyrics_provider_unknown_description">מקור מילים נוסף</string>
-  <string name="lyrics_text_position_left">נשארו</string>
+  <string name="lyrics_text_position_left">שמאל</string>
   <string name="lyrics_text_position_center">מרכז</string>
   <string name="lyrics_text_position_right">ימין</string>
   <string name="lyrics_respect_agent_positioning">יישור מילים לפי זמר</string>
@@ -786,7 +786,7 @@
   <string name="slim">דק</string>
   <string name="slider_track_thickness">עובי המחוון</string>
   <string name="playback_speed">מהירות הפעלה</string>
-  <string name="equalizer">אקוולייזר</string>
+  <string name="equalizer">אקולייזר</string>
   <string name="adjust_audio_equalizer">התאמת האקולייזר</string>
   <plurals name="equalizer_profile_count">
     <item quantity="one">פרופיל %1$d</item>
@@ -878,7 +878,7 @@
   <string name="device_connect_waiting_peer">ממתין למכשיר השני…</string>
   <string name="device_connect_forget">ביטול התאמה</string>
   <string name="device_connect_forget_message">יש להתאים את המכשיר הזה מחדש לפני שניתן יהיה להתחבר אליו שוב.</string>
-  <string name="device_connect_offline">אופליין</string>
+  <string name="device_connect_offline">לא מקוון</string>
   <string name="device_connect_device_type_android_phone">טלפון Android</string>
   <string name="device_connect_device_type_desktop">מחשב שולחני</string>
   <string name="device_connect_device_type_android_auto">Android Auto</string>
@@ -961,7 +961,7 @@
   <string name="block_artist">חסום אמן</string>
   <string name="blurred_artwork">עטיפה מטושטשת</string>
   <string name="liquid">נוזלי</string>
-  <string name="browse">דפדוף</string>
+  <string name="browse">עיון</string>
   <string name="cached_audio">אודיו במטמון</string>
   <string name="choose_lyrics">בחירת ספק המילים</string>
   <string name="clear_recent_from_searches_question">למחוק שירים מהחיפושים האחרונים?</string>
@@ -1004,11 +1004,11 @@
   <string name="episode">פרק</string>
   <string name="episode_actions">פעולות לפרק</string>
   <string name="error_occurred">אירעה שגיאה</string>
-  <string name="expand">הרחבה</string>
-  <string name="collapse">כיווץ</string>
+  <string name="expand">הרחב</string>
+  <string name="collapse">כווץ</string>
   <string name="expanded">מורחב</string>
   <string name="collapsed">מכווץ</string>
-  <string name="explicit">בוטה</string>
+  <string name="explicit">תוכן בוטה</string>
   <string name="export_album">ייצא אלבום</string>
   <string name="export_collection">ייצא %1$s</string>
   <string name="export_format_csv_description">רשימת שירים לגיליונות אלקטרוניים</string>
@@ -1171,7 +1171,7 @@
   <string name="search_recognized_songs">חיפוש שירים</string>
   <string name="search_songs">חיפוש שירים</string>
   <string name="search_episodes">חיפוש פרקים</string>
-  <string name="search_songs_artists_podcasts">חיפוש שירים, אומנים ופודקאסטים</string>
+  <string name="search_songs_artists_podcasts">חיפוש שירים, אמנים ופודקאסטים</string>
   <string name="see_all">הצג הכול</string>
   <string name="select_all">בחר הכול</string>
   <string name="select_track_by_artist">בחר את %1$s של %2$s</string>
@@ -1227,7 +1227,7 @@
   <string name="suggest">הצע</string>
   <string name="suggested_to_host">הוצע למארח</string>
   <string name="suggestions">הצעות</string>
-  <string name="title">שם</string>
+  <string name="title">כותרת</string>
   <string name="token_login">התחברות באמצעות אסימון</string>
   <string name="top_results">התוצאות המובילות</string>
   <string name="total_listening">סך ההאזנה</string>
@@ -1235,12 +1235,12 @@
   <string name="track">שיר</string>
   <string name="tracks">שירים</string>
   <string name="theme_mode_dark">כהה</string>
-  <string name="theme_mode_light">דק</string>
+  <string name="theme_mode_light">בהיר</string>
   <string name="tv_sign_in_warning">ייתכן שיהיה קשה להשתמש בדפי ההתחברות של Google עם שלט. חבר מקלדת או עכבר אם הניווט בכפתורי החצים אינו מגיע לשדה.</string>
   <string name="unable_to_load_podcast">לא ניתן לטעון את הפודקאסט</string>
   <string name="unable_to_update_podcast">לא ניתן לעדכן את הפודקאסט</string>
   <string name="unavailable">לא זמין</string>
-  <string name="unknown_artist">אומן לא ידוע</string>
+  <string name="unknown_artist">אמן לא ידוע</string>
   <string name="unlike">בטל סימון כאהוב</string>
   <string name="unlock_queue">בטל נעילת תור</string>
   <string name="upload">העלה</string>
@@ -1251,7 +1251,7 @@
   <string name="video">סרטון</string>
   <string name="song_share_link">קישורי שיר</string>
   <string name="song_share_link_description">song.link פותח דף עם השיר בשירותי מוזיקה אחרים. קישורים עם חותמת זמן ופרקי פודקאסט משתמשים תמיד ב-YouTube Music.</string>
-  <string name="you">אני</string>
+  <string name="you">אתה</string>
   <string name="library_sort_updated">עודכן</string>
   <string name="library_empty">הספרייה ריקה</string>
   <string name="new_playlist">פלייליסט חדש</string>
@@ -1269,7 +1269,7 @@
   <string name="playlist_lock">נעל</string>
   <string name="playlist_reorder">סדר מחדש</string>
   <string name="statistics_no_data">אין נתונים</string>
-  <string name="repeat">לופ</string>
+  <string name="repeat">חזרה</string>
   <plurals name="added_songs_to_playlist">
     <item quantity="one">שיר %1$d נוסף אל %2$s</item>
     <item quantity="two">%1$d שירים נוספו אל %2$s</item>
@@ -1306,7 +1306,7 @@
     <item quantity="many">%1$d ימים</item>
     <item quantity="other">%1$d ימים</item>
   </plurals>
-  <string name="duration_two_units">%2$s ,%1$s</string>
+  <string name="duration_two_units">%1$s, %2$s</string>
   <string name="duration_three_units">%1$s, %2$s, %3$s</string>
   <plurals name="hours">
     <item quantity="one">%1$d שעה</item>
@@ -1412,7 +1412,7 @@
   <string name="seek_feedback_seconds">%1$d שניות</string>
   <string name="seek_seconds_addup">דילוג מצטבר</string>
   <string name="seek_seconds_addup_desc">הגדלת משך הדילוג עם כל דילוג מהיר</string>
-  <string name="seek_feedback_description">%2$s ,%1$s</string>
+  <string name="seek_feedback_description">%1$s, %2$s</string>
   <string name="gradient">מעבר צבעים</string>
   <string name="prevent_duplicate_tracks_in_queue">מניעת שירים כפולים בתור</string>
   <string name="prevent_duplicate_tracks_in_queue_desc">בעת הוספת שיר שכבר נמצא בתור, ההופעה הקודמת שלו בתור מוסרת</string>
@@ -1478,7 +1478,7 @@
   <string name="settings_ai_lyrics_translation">תרגום מילים בבינה מלאכותית</string>
   <string name="update_available_title">עדכון זמין</string>
   <string name="cast">השמעה בטלוויזיה וברמקולים</string>
-  <string name="disconnect_cast">ניתוק</string>
+  <string name="disconnect_cast">התנתק</string>
   <string name="cast_permission_required">נדרשת גישה לרשת המקומית כדי למצוא מכשירי שידור.</string>
   <string name="cast_no_media">בחר שיר לפני השידור.</string>
   <string name="cast_unsupported_stream">לשיר זה אין זרם התומך בשידור.</string>
@@ -1524,7 +1524,7 @@
   <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
   <string name="widget_duration_minutes">%1$s:%2$s</string>
   <string name="widget_time_pair">%1$s / %2$s</string>
-  <string name="widget_track_description">%2$s ,%1$s</string>
+  <string name="widget_track_description">%1$s, %2$s</string>
   <string name="widget_play_item">נגן את %1$s</string>
   <string name="widget_turntable">פטיפון</string>
   <string name="widget_recognizer_name">מזהה מוזיקה</string>
@@ -1545,7 +1545,7 @@
   <string name="listen_together_custom_server_name">שרת מותאם אישית</string>
   <string name="listen_together_custom_server_maintainer">משתמש</string>
   <string name="listen_together_edit_server">עריכת פרטי השרת</string>
-  <string name="listen_together_connected">מקושרת</string>
+  <string name="listen_together_connected">מחובר</string>
   <string name="listen_together_reconnecting">מתחבר מחדש…</string>
   <string name="listen_together_disconnected">מנותק</string>
   <string name="listen_together_error">שגיאת חיבור</string>
@@ -1565,7 +1565,7 @@
   <string name="connect">התחברות</string>
   <string name="approve">אשר</string>
   <string name="reject">דחה</string>
-  <string name="clear">שקוף</string>
+  <string name="clear">נקה</string>
   <string name="copy">העתקה</string>
   <string name="not_set">לא הוגדרה</string>
   <string name="suggest_to_host">הצע למארח</string>
@@ -1595,7 +1595,7 @@
   <string name="discord_button_1">כפתור 1</string>
   <string name="discord_button_2">כפתור 2</string>
   <string name="discord_activity_type">סוג פעילות</string>
-  <string name="discord_activity_playing">מה מתנגן</string>
+  <string name="discord_activity_playing">מנגן</string>
   <string name="discord_activity_listening">מאזין</string>
   <string name="discord_activity_watching">צופה</string>
   <string name="discord_activity_competing">מתחרה</string>
@@ -1641,7 +1641,7 @@
   <string name="discord_logout">התנתק</string>
   <string name="new_episodes">פרקים חדשים</string>
   <string name="episodes_for_later">פרקים להאזנה מאוחרת</string>
-  <string name="downloaded_episodes">פרקים שהורדת</string>
+  <string name="downloaded_episodes">פרקים שהורדו</string>
   <string name="no_subscribed_channels">אין מנויים לערוצים</string>
   <string name="no_downloaded_episodes">אין פרקים שהורדו</string>
   <string name="filter_episodes">פרקים</string>
@@ -1747,13 +1747,13 @@
   <string name="menu_edit">עריכה</string>
   <string name="menu_controls">פקדים</string>
   <string name="menu_account">חשבון</string>
-  <string name="menu_view">הצגה</string>
+  <string name="menu_view">תצוגה</string>
   <string name="menu_window">חלון</string>
   <string name="menu_help">עזרה</string>
-  <string name="menu_reload">טעינה מחדש</string>
+  <string name="menu_reload">טען מחדש</string>
   <string name="menu_close_window">סגור חלון</string>
-  <string name="menu_undo">ביטול</string>
-  <string name="menu_redo">ביצוע מחדש</string>
+  <string name="menu_undo">בטל</string>
+  <string name="menu_redo">בצע שוב</string>
   <string name="menu_cut">גזור</string>
   <string name="menu_copy">העתקה</string>
   <string name="menu_paste">הדבק</string>
@@ -1765,7 +1765,7 @@
   <string name="menu_seek_forward">דלג קדימה</string>
   <string name="menu_seek_backward">דלג אחורה</string>
   <string name="menu_shuffle">הפעלה אקראית</string>
-  <string name="menu_repeat">לופ</string>
+  <string name="menu_repeat">חזרה</string>
   <string name="menu_repeat_off">כבוי</string>
   <string name="menu_repeat_all">הכול</string>
   <string name="menu_repeat_one">אחד</string>
@@ -1784,7 +1784,7 @@
   <string name="menu_library">ספרייה</string>
   <string name="menu_enter_full_screen">כניסה למסך מלא</string>
   <string name="menu_exit_full_screen">יציאה ממסך מלא</string>
-  <string name="menu_minimize">מזעור</string>
+  <string name="menu_minimize">מזער</string>
   <string name="menu_zoom">זום</string>
   <string name="menu_miniplayer">נגן מוקטן</string>
   <string name="menu_keyboard_shortcuts">קיצורי מקלדת</string>
@@ -1792,20 +1792,20 @@
   <string name="menu_report_issue">דווח על בעיה…</string>
   <string name="menu_about_metrolist">אודות Metrolist</string>
   <string name="menu_song">שיר</string>
-  <string name="menu_stop">הפסקה</string>
+  <string name="menu_stop">עצור</string>
   <string name="menu_go_to_current_song">עבור לשיר הנוכחי</string>
   <string name="menu_set_volume_maximum">הגדר עוצמת שמע מרבית</string>
   <string name="menu_set_volume_minimum">הגדר עוצמת שמע מינימלית</string>
   <string name="menu_shuffle_on">מופעל</string>
   <string name="menu_shuffle_off">כבוי</string>
-  <string name="menu_back">הקודם</string>
-  <string name="menu_forward">העבר</string>
+  <string name="menu_back">חזור</string>
+  <string name="menu_forward">קדימה</string>
   <string name="menu_new_playlist">פלייליסט חדש</string>
   <string name="menu_add_to_playlist">הוספה לפלייליסט</string>
   <string name="menu_share">שיתוף</string>
   <string name="menu_copy_link">העתק קישור</string>
   <string name="menu_create_station">צור תחנה</string>
-  <string name="menu_play_next">לסרטון הבא</string>
+  <string name="menu_play_next">נגן כשיר הבא</string>
   <string name="menu_add_to_queue">הוספה לרשימת הבאים בתור</string>
   <string name="menu_show_artist_in_library">הצג אמן בספרייה</string>
   <string name="menu_show_album_in_library">הצג אלבום בספרייה</string>
@@ -1818,7 +1818,7 @@
   <string name="sleep_timer_end_of_song">סוף השיר</string>
   <string name="sign_in_to_add_playlists">התחברו כדי להוסיף לפלייליסטים</string>
   <string name="sign_in">כניסה</string>
-  <string name="stats_for_nerds">נתונים לגיקים</string>
+  <string name="stats_for_nerds">נתונים טכניים</string>
   <string name="copy_debug_info">העתקת פרטי ניפוי באגים</string>
   <string name="copy_url_at_current_time">העתק כתובת בנקודת הזמן הנוכחית</string>
   <string name="offset_ms">%1$d אלפיות שנייה</string>
@@ -1906,14 +1906,14 @@
   <string name="or">או</string>
   <string name="no_lyrics_for_this_track">אין מילים לשיר זה</string>
   <string name="shortcuts_playback">הפעלה</string>
-  <string name="shortcuts_volume">עוצמת הקול</string>
+  <string name="shortcuts_volume">עוצמת שמע</string>
   <string name="shortcuts_music_video">קליפ</string>
   <string name="shortcuts_navigation_interface">ניווט וממשק</string>
   <string name="shortcut_play_pause">נגן / השהה</string>
   <string name="shortcut_seek_backward_forward">דילוג אחורה / קדימה 5 שניות</string>
   <string name="shortcut_jump_percent" formatted="false">מעבר ל-0% – 90%</string>
-  <string name="shortcut_next_track">הטראק הבא</string>
-  <string name="shortcut_previous_track">הטראק הקודם</string>
+  <string name="shortcut_next_track">השיר הבא</string>
+  <string name="shortcut_previous_track">השיר הקודם</string>
   <string name="shortcut_toggle_shuffle">הפעל/כבה ערבוב</string>
   <string name="shortcut_cycle_repeat">החלף מצב חזרה</string>
   <string name="shortcut_volume_up_down">הגברה / הנמכת עוצמת שמע ב-10%</string>
@@ -1963,7 +1963,7 @@
   <string name="detail_remove_token">הסר אסימון</string>
   <string name="dislike_this_song_on_youtube_music">סמן שיר זה כלא אהוב ב-YouTube Music</string>
   <string name="technical_information">מידע טכני</string>
-  <string name="song_count_with_hidden">%2$s ,%1$s</string>
+  <string name="song_count_with_hidden">%1$s, %2$s</string>
   <plurals name="n_hidden_song">
     <item quantity="one">%1$d מוסתר</item>
     <item quantity="two">%1$d מוסתרים</item>
@@ -2019,7 +2019,7 @@
   <string name="top_playlist_subtitle">על סמך היסטוריית הניגון</string>
   <string name="top_playlist_empty">אין שירים עדיין</string>
   <string name="top_playlist_empty_hint">יש לנגן מוזיקה כדי ליצור את 100 המובילים.</string>
-  <string name="downloaded_songs_title">שירים שהורדת</string>
+  <string name="downloaded_songs_title">שירים שהורדו</string>
   <string name="downloaded_songs_subtitle">זמין במצב לא מקוון</string>
   <string name="downloaded_songs_empty">אין שירים שהורדו</string>
   <string name="downloaded_songs_empty_hint">יש ללחוץ על כפתור ההורדה בכל שיר כדי לשמור אותו לניגון לא מקוון.</string>
@@ -2057,8 +2057,8 @@
   <string name="window_title_now_playing">%1$s • %2$s</string>
   <string name="tray_pause">השהיה</string>
   <string name="tray_play">הפעלה</string>
-  <string name="tray_next_track">הטראק הבא</string>
-  <string name="tray_previous_track">הטראק הקודם</string>
+  <string name="tray_next_track">השיר הבא</string>
+  <string name="tray_previous_track">השיר הקודם</string>
   <string name="tray_hide_window">הסתר חלון</string>
   <string name="tray_show_window">הצג חלון</string>
   <string name="desktop_minimize_to_tray">מזעור למגש</string>
@@ -2097,7 +2097,7 @@
   <string name="cached_resolutions">רזולוציות במטמון: %1$d</string>
   <string name="pinned">מוצמד</string>
   <string name="link_copied_to_clipboard">הקישור הועתק ללוח</string>
-  <string name="downloaded">ההורדה בוצעה</string>
+  <string name="downloaded">הורד</string>
   <string name="playback_error_sabr_attestation">YouTube דחה את אימות זרם ה-SABR.</string>
   <string name="playback_error_explicit_signed_in">לא ניתן לנגן שיר עם תוכן בוטה בחיבור הנוכחי ל-YouTube.</string>
   <string name="playback_error_explicit_sign_in">יש להתחבר ל-YouTube Music כדי לנגן שיר עם תוכן בוטה.</string>
@@ -2233,7 +2233,7 @@
   <string name="device_connect_sync_conflict">עצור את ההשמעה מרחוק לפני ההזרמה.</string>
   <string name="device_connect_sync_stale_queue">התור השתנה. נסה שוב.</string>
   <string name="device_connect_sync_too_large">התור גדול מדי לסנכרון.</string>
-  <string name="device_connect_this_device_label">במכשיר הזה</string>
+  <string name="device_connect_this_device_label">המכשיר הזה</string>
   <string name="device_connect_pair_hint">כדי לצרף מכשיר חדש, פתח את שילובים בהגדרות.</string>
   <string name="device_connect_unshareable_queue">התור הזה כולל קבצים מקומיים ולא ניתן לשתף אותו.</string>
   <string name="canvas_content_order">סדר תוכן Canvas</string>
@@ -2305,7 +2305,7 @@
   <string name="onboarding_playback_description">בחירה אם להשמיע מוזיקה בטלוויזיות וברמקולים.</string>
   <string name="play_music_videos_description">הצגת הקליפ של שירים שיש להם קליפ (צורך יותר נתונים)</string>
   <string name="cast_description">השמעת מוזיקה בטלוויזיה, ב-Chromecast או ברמקולי Sonos המחוברים לאותה רשת Wi-Fi</string>
-  <string name="settings_cast_title">‏הפעלת Cast</string>
+  <string name="settings_cast_title">הזרמה</string>
   <string name="cast_volume_step">שינוי עוצמת שמע בהזרמה</string>
   <string name="cast_volume_step_description">שינוי עוצמת השמע ברמקול או בטלוויזיה בכל לחיצה על לחצני עוצמת השמע בטלפון בזמן הזרמה</string>
   <string name="statistics_chart_listens">האזנות</string>
@@ -2315,7 +2315,7 @@
   <string name="collection_sort_most_played">המושמעים ביותר</string>
   <string name="small">קטן</string>
   <string name="big">גדול</string>
-  <string name="artist_play_all">להפעלת כל הפריטים</string>
+  <string name="artist_play_all">השמעת הכול</string>
   <string name="tap_to_recognize">הקש לזיהוי</string>
   <string name="processing">מעבד…</string>
   <string name="no_match_found">לא נמצאה התאמה</string>
@@ -2383,7 +2383,7 @@
   </plurals>
   <string name="settings_storage_summary">%1$s בשימוש • %2$s פנויים</string>
   <string name="new_badge">חדש</string>
-  <string name="live">בשידור חי</string>
+  <string name="live">שידור חי</string>
   <string name="playback_event_log_raw_description">אבחון השמעה פעיל תמיד. ניתן להעתיק או לייצא את היומן הגולמי כשההשמעה נתקלת בבעיה.</string>
   <string name="playback_event_log_raw_empty">עדיין לא תועדו אירועי השמעה. השמע שיר כדי לתעד נתוני אבחון.</string>
   <string name="application_failure_log_raw_description">אירועי השמעה וכשלי אפליקציה מתועדים כאן. אירועי ממשק אינם נכללים.</string>
@@ -2395,7 +2395,7 @@
   <string name="playlist_cover_updated">עטיפת הפלייליסט עודכנה</string>
   <string name="playlist_cover_removed">העטיפה המותאמת הוסרה</string>
   <string name="login">התחברות</string>
-  <string name="app_version">גרסת אפליקציה</string>
+  <string name="app_version">גרסת האפליקציה</string>
   <string name="yeah">יופי!</string>
   <string name="navigation">ניווט</string>
   <string name="import_youtube_playlist">ייבוא פלייליסט מ-YouTube</string>
@@ -2441,7 +2441,7 @@
   <string name="selected">נבחר</string>
   <string name="auto_playlist_liked_title">אהבתי</string>
   <string name="auto_playlist_liked_subtitle">שירים מועדפים</string>
-  <string name="auto_playlist_downloaded_title">ההורדה בוצעה</string>
+  <string name="auto_playlist_downloaded_title">הורדו</string>
   <string name="auto_playlist_downloaded_subtitle">שירים לא מקוונים</string>
   <string name="auto_playlist_top_title">100 המובילים שלי</string>
   <string name="auto_playlist_top_subtitle">השירים המובילים שלך</string>
@@ -2522,7 +2522,7 @@
   <string name="video_stats_media_stream_value">%1$s / %2$s מגה-בתים (%3$s%)</string>
   <string name="video_stats_position_volume_value">%1$s | עוצמה: %2$s</string>
   <string name="download_folder_unavailable">לא ניתן להשתמש בתיקייה הזו. בחר תיקייה הניתנת לכתיבה שהמערכת או ארגז החול מאפשרים ל-Metrolist לגשת אליה.</string>
-  <string name="window_maximize">הגדלה</string>
+  <string name="window_maximize">הגדל</string>
   <string name="window_restore">שחזר גודל חלון</string>
   <string name="equalizer_stream_unavailable">האקולייזר וקדם-המגבר אינם זמינים לזרם הזה. השינויים יחולו כשיושמע שיר נתמך.</string>
   <string name="sleep_timer_end_current_song_description">טיימר שינה: סוף השיר הנוכחי</string>
@@ -2542,7 +2542,7 @@
   <string name="discord_refresh_queued">רענון הנוכחות נוסף לתור.</string>
   <string name="metroeq_delete_profile_confirm">למחוק את הפרופיל השמור ״%1$s״?</string>
   <string name="metroeq_switch_profile_confirm">לשמור את השינויים לפני מעבר לפרופיל אחר?</string>
-  <string name="metroeq_discard_changes">מחיקה</string>
+  <string name="metroeq_discard_changes">בטל שינויים</string>
   <string name="listen_together_suggestion_submitted">ההצעה נשלחה למארח</string>
   <string name="listen_together_suggestion_approved">הצעת השיר שלך אושרה</string>
   <string name="listen_together_suggestion_rejected">הצעת השיר שלך נדחתה</string>
@@ -2566,7 +2566,7 @@
   <string name="pause_track_by_artist">השהה את %1$s של %2$s</string>
   <string name="settings_requires_enabled">הפעל את %1$s כדי לשנות את ההגדרה הזו</string>
   <string name="theme_color_purple">סגול</string>
-  <string name="theme_color_teal">כחול-ירקרק</string>
+  <string name="theme_color_teal">כחול-ירוק</string>
   <string name="theme_color_green">ירוק</string>
   <string name="theme_color_rose">ורוד</string>
   <string name="theme_color_red">אדום</string>
@@ -2579,7 +2579,7 @@
   <string name="sponsorblock_podcasts">SponsorBlock (פודקאסטים)</string>
   <string name="sponsorblock_podcasts_description">דילוג על חסויות, קידום עצמי ובקשות למעורבות בפרקי פודקאסט בלבד. (https://sponsor.ajay.app)</string>
   <string name="sponsorblock_skipped">דילוג על קטע פרסומי</string>
-  <string name="episode_played">הופעל</string>
+  <string name="episode_played">הושמע</string>
   <string name="lastfm_service_error">הכניסה ל־Last.fm אינה זמינה. יש לנסות שוב מאוחר יותר.</string>
   <string name="chip_content_description">%1$s, צ׳יפ</string>
   <string name="global_lyrics_offset">היסט כללי של המילים</string>
@@ -2670,7 +2670,7 @@
   <string name="lyrics_editor_later">+0.5s</string>
   <string name="lyrics_editor_delete_line">מחיקת השורות שנבחרו</string>
   <string name="lyrics_editor_undo">ביטול</string>
-  <string name="lyrics_editor_redo">ביצוע מחדש</string>
+  <string name="lyrics_editor_redo">ביצוע חוזר</string>
   <string name="lyrics_editor_more">פעולות עריכה נוספות</string>
   <string name="lyrics_editor_shift_all_earlier">הקדמת כל השורות ב-0.5s</string>
   <string name="lyrics_editor_shift_all_later">דחיית כל השורות ב-0.5s</string>
@@ -2841,7 +2841,7 @@
   <string name="car_lights_status_off">לא מחובר</string>
   <string name="car_lights_status_waiting">ממתין ל-%1$s</string>
   <string name="car_lights_status_connecting">מתחבר ל-%1$s</string>
-  <string name="car_lights_status_connected">מחובר אל %1$s</string>
+  <string name="car_lights_status_connected">מחובר ל-%1$s</string>
   <string name="car_lights_device_section">תאורה</string>
   <string name="car_lights_device_details">%1$s, %2$d dBm</string>
   <string name="car_lights_search">חיפוש תאורת רכב</string>
