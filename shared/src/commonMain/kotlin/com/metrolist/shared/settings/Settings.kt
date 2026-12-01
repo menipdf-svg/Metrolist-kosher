@@ -328,7 +328,7 @@ class Settings(
     var accountThumbnail by preference("")
     var spotifySession by preference("")
 
-    private var storedAppLanguage by preference(AppLanguageKey, "SYSTEM")
+    private var storedAppLanguage by preference(AppLanguageKey, FORK_HEBREW_LANGUAGE_TAG)
     var appLanguage: String
         get() = canonicalAppLanguageTag(storedAppLanguage)
         set(value) {
