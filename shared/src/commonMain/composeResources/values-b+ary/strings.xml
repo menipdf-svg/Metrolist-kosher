@@ -676,7 +676,7 @@
   <string name="foreign_import_failed">הייבוא נכשל: %1$s</string>
   <string name="foreign_import_error_generic">לא ניתן לייבא את הגיבוי</string>
   <string name="backup_sensitive_title">גיבוי רגיש</string>
-  <string name="backup_sensitive_message">הגיבויים מכילים מפתחות API, פרטי כניסה לחשבונות, עוגיות אימות, אסימוני הפעלה ומידע רגיש אחר. מי שברשותו הקובץ יכול לגשת לחשבונות. יש לשמור אותו במקום מאובטח ולא לשתף אותו לעולם.</string>
+  <string name="backup_sensitive_message">הגיבויים מכילים מפתחות API, פרטי כניסה לחשבונות, עוגיות אימות, טוקני הפעלה ומידע רגיש אחר. מי שברשותו הקובץ יכול לגשת לחשבונות. יש לשמור אותו במקום מאובטח ולא לשתף אותו לעולם.</string>
   <string name="restore_in_progress">משחזר את הגיבוי…\nMetrolist תופעל מחדש אוטומטית.</string>
   <string name="scrobble_tap_to_disconnect">הקישו לניתוק</string>
   <string name="scrobble_enable">סקרובל</string>
