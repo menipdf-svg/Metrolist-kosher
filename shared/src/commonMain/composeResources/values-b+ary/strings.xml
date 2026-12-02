@@ -192,7 +192,7 @@
   <string name="suggested_tracks">הצעות</string>
   <string name="playback_notification_channel_name">הפעלה</string>
   <string name="settings">הגדרות</string>
-  <string name="theme_mode">מצב עיצוב</string>
+  <string name="theme_mode">ערכת נושא</string>
   <string name="pure_black">שחור</string>
   <string name="lyrics_provided_by">המילים מסופקות על ידי %1$s</string>
   <string name="lyrics_curated_by">(נשלח על ידי %1$s)</string>
@@ -421,7 +421,7 @@
   <string name="settings_search_no_results_desc">אין תוצאות עבור "%1$s"</string>
   <string name="search_no_results">לא נמצאו תוצאות</string>
   <string name="back">חזרה</string>
-  <string name="appearance_title">נראות</string>
+  <string name="appearance_title">מראה</string>
   <string name="appearance_theme">עיצוב</string>
   <string name="appearance_style">סגנון</string>
   <string name="appearance_app_icon">סמל האפליקציה</string>
