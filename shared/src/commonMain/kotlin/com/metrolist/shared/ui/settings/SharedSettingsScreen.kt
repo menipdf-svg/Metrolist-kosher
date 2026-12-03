@@ -620,7 +620,7 @@ private fun SettingsHomeList(
         state = listState,
         modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 8.dp else 4.dp),
     ) {
         item("search") {
             SettingsSearchField(
@@ -630,9 +630,21 @@ private fun SettingsHomeList(
             )
         }
         if (query.isBlank()) {
-            registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                item(group.title) {
-                    SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
+            registry.rootGroups.flatMap { it.pages }.forEach { pageId ->
+                registry[pageId]?.let { page ->
+                    item("page:$pageId") {
+                        Box(Modifier.padding(horizontal = 16.dp)) {
+                            SettingsNavigationRow(
+                                title = page.title,
+                                subtitle = page.subtitle,
+                                icon = page.icon,
+                                customIcon = customPageIcons[pageId],
+                                first = true,
+                                last = true,
+                                onClick = { onPageSelected(pageId) },
+                            )
+                        }
+                    }
                 }
             }
         } else if (searchResults.isNotEmpty()) {
@@ -963,42 +975,6 @@ private fun SettingsPullToRefreshPageList(
             contentPadding = contentPadding,
             content = content,
         )
-    }
-}
-
-@Composable
-private fun SettingsRootGroup(
-    group: SettingsRootGroupRegistration,
-    registry: SettingsUiRegistry,
-    customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
-    onPageSelected: (SettingsPageId) -> Unit,
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = group.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            group.pages.forEachIndexed { index, pageId ->
-                registry[pageId]?.let { page ->
-                    SettingsNavigationRow(
-                        title = page.title,
-                        subtitle = page.subtitle,
-                        icon = page.icon,
-                        customIcon = customPageIcons[pageId],
-                        first = index == 0,
-                        last = index == group.pages.lastIndex,
-                        onClick = { onPageSelected(pageId) },
-                    )
-                }
-            }
-        }
     }
 }
 
