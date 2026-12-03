@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.manual
 import com.metrolist.shared.generated.resources.mix
 import com.metrolist.shared.generated.resources.monthly_audience_short
+import com.metrolist.shared.generated.resources.home_new_songs
 import com.metrolist.shared.generated.resources.mood_and_genres
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.most_viewed_videos
@@ -138,6 +139,7 @@ fun homeContentText() =
         moodsAndGenres = stringResource(Res.string.mood_and_genres),
         speedDial = stringResource(Res.string.speed_dial),
         newReleases = stringResource(Res.string.new_releases),
+        approvedNewSongs = stringResource(Res.string.home_new_songs),
         similarTo = stringResource(Res.string.similar_to),
         podcastsForYou = stringResource(Res.string.podcasts_for_you),
         charts = stringResource(Res.string.most_viewed_videos),
