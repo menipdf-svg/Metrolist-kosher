@@ -58,6 +58,7 @@
     <!-- Translators: Label for new releases in the Home and browse screens. -->
     <string name="new_releases">New releases</string>
     <string name="home_new_songs">New songs</string>
+    <string name="home_for_you">For you</string>
     <!-- Translators: Label for podcasts for you in the Home and browse screens. -->
     <string name="podcasts_for_you">Podcasts for you</string>
     <!-- Translators: Label for recap in the Home and browse screens. -->

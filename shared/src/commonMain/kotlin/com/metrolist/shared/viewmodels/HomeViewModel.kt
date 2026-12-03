@@ -317,13 +317,15 @@ class HomeViewModel(
         scope.launch {
             BlockedContent.version.collectLatest {
                 if (!Settings.shared.approvedArtistsOnly) {
-                    _uiState.update { it.copy(approvedNewSongs = emptyList()) }
+                    _uiState.update { it.copy(approvedNewSongs = emptyList(), approvedForYou = emptyList()) }
                     return@collectLatest
                 }
                 // Settle after list and audience changes before sampling artists again.
                 delay(3_000)
                 val items = ApprovedNewSongs.load(database)
                 _uiState.update { it.copy(approvedNewSongs = items) }
+                val forYou = ApprovedForYou.load(database)
+                _uiState.update { it.copy(approvedForYou = forYou) }
             }
         }
         val restoreGeneration = contentLoadGeneration
@@ -2081,6 +2083,7 @@ class HomeViewModel(
         val speedDialSurprisePinned: Boolean = false,
         val newReleases: List<AlbumItem> = emptyList(),
         @Transient val approvedNewSongs: List<AlbumItem> = emptyList(),
+        @Transient val approvedForYou: List<SongItem> = emptyList(),
         val keepListening: List<SongItem> = emptyList(),
         val forgottenFavorites: List<SongItem> = emptyList(),
         val communityPlaylist: List<PlaylistItem> = emptyList(),
