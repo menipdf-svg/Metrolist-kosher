@@ -322,7 +322,7 @@ class HomeViewModel(
                 }
                 // Settle after list and audience changes before sampling artists again.
                 delay(3_000)
-                val items = ApprovedNewSongs.load()
+                val items = ApprovedNewSongs.load(database)
                 _uiState.update { it.copy(approvedNewSongs = items) }
             }
         }
