@@ -562,6 +562,13 @@
   <string name="approved_artists_desc">בחירת האמנים היחידים שאפשר להשמיע</string>
   <string name="approved_artists_only">רק אמנים מאושרים</string>
   <string name="approved_artists_only_desc">הסתרה ודילוג על שירים ואלבומים של אמנים שאינם ברשימה המאושרת</string>
+  <string name="approved_audience_title">אילו אמנים לאשר</string>
+  <string name="approved_audience_desc">בחירה חד-פעמית. לא ניתן לשנות אותה בהמשך.</string>
+  <string name="approved_audience_haredi">אמנים חרדים בלבד</string>
+  <string name="approved_audience_both">אמנים חרדים ודתיים</string>
+  <string name="approved_audience_confirm_title">אישור הבחירה</string>
+  <string name="approved_audience_confirm_message">הבחירה שלך: %1$s. לא ניתן לשנות אותה בהמשך.</string>
+  <string name="approved_audience_chosen">אושרו: %1$s</string>
   <string name="approved_artists_empty">אין אמנים מאושרים</string>
   <string name="approved_artists_empty_desc">חפשו אמן למעלה ואשרו אותו באמצעות הקוד כדי לאפשר את המוזיקה שלו כשהמסנן פעיל</string>
   <string name="remove_approval">הסר אישור</string>

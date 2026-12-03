@@ -1287,6 +1287,13 @@
     <string name="approved_artists_only">Only approved artists</string>
     <!-- Translators: Supporting text beneath the approved artists only switch. -->
     <string name="approved_artists_only_desc">Hide and skip songs and albums by artists that are not on the approved list</string>
+    <string name="approved_audience_title">Which artists to approve</string>
+    <string name="approved_audience_desc">Choose once. This cannot be changed later.</string>
+    <string name="approved_audience_haredi">Haredi artists only</string>
+    <string name="approved_audience_both">Haredi and Dati artists</string>
+    <string name="approved_audience_confirm_title">Confirm your choice</string>
+    <string name="approved_audience_confirm_message">You chose: %1$s. This cannot be changed later.</string>
+    <string name="approved_audience_chosen">Approved: %1$s</string>
     <!-- Translators: Empty-state message for the approved artists list in the settings. -->
     <string name="approved_artists_empty">No approved artists</string>
     <!-- Translators: Supporting text beneath the approved artists empty option in the settings. -->

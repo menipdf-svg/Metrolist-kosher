@@ -21,6 +21,7 @@ object ApprovedArtistsRemote {
     private const val API_ROOT = "https://api.github.com/repos"
     private const val MAX_RESPONSE_CHARACTERS = 1024 * 1024
     private const val BLOCKED_SONGS_FILE = "blocked-songs.txt"
+    private const val DATI_ARTISTS_FILE = "approved-artists-dati.txt"
     private const val REFRESH_INTERVAL_MS = 10L * 60L * 1_000L
 
     private val repoPattern = Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
@@ -90,6 +91,7 @@ object ApprovedArtistsRemote {
             Settings.shared.approvedArtistsSourceUpdatedAt = now
             BlockedContent.contentFiltersChanged()
             refreshBlockedSongs()
+            refreshDatiArtists()
             Result.success(artists.size)
         } catch (e: CancellationException) {
             throw e
@@ -120,6 +122,29 @@ object ApprovedArtistsRemote {
             throw e
         } catch (e: Exception) {
             Logger.w(TAG, "Blocked songs refresh failed; keeping the previous list", e)
+        }
+    }
+
+    /** The Dati artists file sits next to the approved artists file and lists channel IDs. A missing file means none. */
+    private suspend fun refreshDatiArtists() {
+        if (builtInUrl.isBlank()) return
+        try {
+            val response = GlobalYouTube.client.get(builtInUrl.substringBeforeLast('/') + "/" + DATI_ARTISTS_FILE)
+            val ids =
+                if (response.status.value == 404) {
+                    emptyList()
+                } else {
+                    check(response.status.isSuccess()) { "Dati artists request failed (${response.status.value})" }
+                    val body = response.bodyAsText()
+                    check(body.length <= MAX_RESPONSE_CHARACTERS) { "Dati artists file is too large" }
+                    parse(body).map { it.id }
+                }
+            Settings.shared.remoteDatiArtistIds = ids.joinToString(",")
+            BlockedContent.contentFiltersChanged()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w(TAG, "Dati artists refresh failed; keeping the previous list", e)
         }
     }
 

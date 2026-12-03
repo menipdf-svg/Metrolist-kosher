@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.settings.ApprovedArtistIdResolver
+import com.metrolist.shared.settings.ApprovedAudience
 import com.metrolist.shared.settings.ApprovedArtistsPin
 import com.metrolist.shared.settings.ApprovedArtistsRemote
 import com.metrolist.shared.settings.BlockedContent
@@ -67,6 +69,8 @@ internal fun ApprovedArtistsPanel(
     val version by BlockedContent.version.collectAsState()
     val approved = remember(version) { BlockedContent.approvedArtists() }
     var onlyApproved by remember { mutableStateOf(settings.approvedArtistsOnly) }
+    var audience by remember { mutableStateOf(settings.approvedAudience) }
+    var pendingAudience by remember { mutableStateOf<String?>(null) }
     val queryState = remember { TextFieldState() }
     var results by remember { mutableStateOf<List<ArtistItem>>(emptyList()) }
     var status by remember { mutableStateOf(ArtistSearchStatus.IDLE) }
@@ -110,6 +114,38 @@ internal fun ApprovedArtistsPanel(
                 onSettingValueChanged()
             },
             onDismiss = { pendingAction = null },
+        )
+    }
+
+    pendingAudience?.let { choice ->
+        val label =
+            stringResource(
+                if (choice == ApprovedAudience.BOTH) Res.string.approved_audience_both else Res.string.approved_audience_haredi,
+            )
+        AlertDialog(
+            onDismissRequest = { pendingAudience = null },
+            title = { Text(stringResource(Res.string.approved_audience_confirm_title)) },
+            text = { Text(stringResource(Res.string.approved_audience_confirm_message, label)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        // The choice is final: no setting or screen writes this value again.
+                        if (settings.approvedAudience.isEmpty()) {
+                            settings.approvedAudience = choice
+                            audience = choice
+                            BlockedContent.contentFiltersChanged()
+                            onSettingValueChanged()
+                        }
+                        pendingAudience = null
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingAudience = null }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
         )
     }
 
@@ -158,6 +194,32 @@ internal fun ApprovedArtistsPanel(
                     }
                     if (checked) apply() else pendingAction = apply
                 },
+            )
+        }
+
+        if (audience.isEmpty()) {
+            Text(stringResource(Res.string.approved_audience_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.approved_audience_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = { pendingAudience = ApprovedAudience.HAREDI }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.approved_audience_haredi))
+            }
+            Button(onClick = { pendingAudience = ApprovedAudience.BOTH }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.approved_audience_both))
+            }
+        } else {
+            Text(
+                stringResource(
+                    Res.string.approved_audience_chosen,
+                    stringResource(
+                        if (audience == ApprovedAudience.BOTH) Res.string.approved_audience_both else Res.string.approved_audience_haredi,
+                    ),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
