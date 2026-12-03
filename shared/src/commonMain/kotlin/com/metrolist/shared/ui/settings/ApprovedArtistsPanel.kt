@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -68,7 +67,6 @@ internal fun ApprovedArtistsPanel(
     val scope = rememberCoroutineScope()
     val version by BlockedContent.version.collectAsState()
     val approved = remember(version) { BlockedContent.approvedArtists() }
-    var onlyApproved by remember { mutableStateOf(settings.approvedArtistsOnly) }
     var audience by remember { mutableStateOf(settings.approvedAudience) }
     var pendingAudience by remember { mutableStateOf<String?>(null) }
     val queryState = remember { TextFieldState() }
@@ -175,28 +173,6 @@ internal fun ApprovedArtistsPanel(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(Res.string.approved_artists_only), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(Res.string.approved_artists_only_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = onlyApproved,
-                onCheckedChange = { checked ->
-                    val apply = {
-                        settings.approvedArtistsOnly = checked
-                        onlyApproved = checked
-                        BlockedContent.contentFiltersChanged()
-                    }
-                    if (checked) apply() else pendingAction = apply
-                },
-            )
-        }
-
         if (audience.isEmpty()) {
             Text(stringResource(Res.string.approved_audience_title), style = MaterialTheme.typography.titleMedium)
             Text(

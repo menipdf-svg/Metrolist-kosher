@@ -316,10 +316,6 @@ class HomeViewModel(
         AuthManager().restorePersistedSession()
         scope.launch {
             BlockedContent.version.collectLatest {
-                if (!Settings.shared.approvedArtistsOnly) {
-                    _uiState.update { it.copy(approvedNewSongs = emptyList(), approvedForYou = emptyList()) }
-                    return@collectLatest
-                }
                 // Settle after list and audience changes before sampling artists again.
                 delay(3_000)
                 val items = ApprovedNewSongs.load(database)

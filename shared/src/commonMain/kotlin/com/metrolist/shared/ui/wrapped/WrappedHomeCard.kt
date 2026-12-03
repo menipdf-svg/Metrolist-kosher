@@ -67,7 +67,7 @@ fun WrappedHomeCard(
 ) {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     var dismissed by remember { mutableStateOf(false) }
-    if (dismissed || Settings.shared.approvedArtistsOnly || !wrappedHomeCardDue(today)) return
+    if (dismissed || !wrappedHomeCardDue(today)) return
     val message = stringResource(Res.string.wrapped_home_card_dismissed, today.year.toString())
     val state =
         remember {

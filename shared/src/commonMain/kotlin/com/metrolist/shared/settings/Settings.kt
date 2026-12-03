@@ -862,7 +862,6 @@ class Settings(
     var blockedSongsJson by preference("[]")
     var blockedArtistIds by preference("")
     var blockedArtistsJson by preference("[]")
-    var approvedArtistsOnly by preference(false)
     var approvedArtistsJson by preference("[]")
     var approvedArtistsPinSalt by preference("")
     var approvedArtistsPinHash by preference("")
