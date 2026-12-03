@@ -14,6 +14,7 @@ import com.metrolist.shared.model.isDesktopHomeDiscoverySection
 import com.metrolist.shared.model.isHeardInShortsSection
 import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import com.metrolist.shared.viewmodels.uncategorizedHomeSections
@@ -145,11 +146,13 @@ class HomePageParsingTest {
     @BeforeTest
     fun setUp() {
         Settings.replaceSharedForTest(Settings(MapSettings()))
+        BlockedContent.approvedOnlyEnforced = false
     }
 
     @AfterTest
     fun tearDown() {
         Settings.replaceSharedForTest(null)
+        BlockedContent.approvedOnlyEnforced = true
         YouTubeSyncState.clear()
     }
 

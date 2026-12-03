@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.settings.BlockedContent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -13,12 +14,24 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class GreyedAlbumTest {
+    @BeforeTest
+    fun setUp() {
+        BlockedContent.approvedOnlyEnforced = false
+    }
+
+    @AfterTest
+    fun tearDown() {
+        BlockedContent.approvedOnlyEnforced = true
+    }
+
     @Test
     fun albumFallsBackToItsBrowseShelfAndKeepsPremiumUpsellTracksPlayable() =
         runBlocking {
