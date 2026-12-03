@@ -239,12 +239,25 @@ object BlockedContent {
                 if (items.isEmpty() && section.continuation == null) null else section.copy(items = items)
             }
 
-    fun filterAlbumPage(page: AlbumPage): AlbumPage =
-        page.copy(
-            songs = filterSongs(page.songs),
+    // Tracks of an approved artist's album can carry a different or unlinked artist credit, so in approved-only mode
+    // they take the album's artists instead of being hidden.
+    fun filterAlbumPage(page: AlbumPage): AlbumPage {
+        val snapshot = snapshot()
+        val albumApproved = !snapshot.isOutsideApprovedArtists(page.album.artists)
+        val songs =
+            if (albumApproved) {
+                page.songs.map { song ->
+                    if (snapshot.isOutsideApprovedArtists(song.artists)) song.copy(artists = page.album.artists) else song
+                }
+            } else {
+                page.songs
+            }
+        return page.copy(
+            songs = filterSongs(songs, snapshot),
             otherVersions = filterItems(page.otherVersions).filterIsInstance<AlbumItem>(),
             artistAlbums = filterItems(page.artistAlbums).filterIsInstance<AlbumItem>(),
         )
+    }
 
     // Suggested queries are plain text that cannot be matched to an artist, so none are shown in approved-only mode.
     fun filterSearchQueries(queries: List<String>): List<String> = if (snapshot().isApprovedOnly) emptyList() else queries
