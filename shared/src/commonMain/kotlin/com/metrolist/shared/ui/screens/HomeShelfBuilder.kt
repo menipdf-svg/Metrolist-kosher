@@ -209,6 +209,23 @@ object HomeShelfBuilder {
                 }
             }
 
+            if (isVisible("approved_new_songs", text.approvedNewSongs)) {
+                val uniqueNewSongs =
+                    state.approvedNewSongs
+                        .distinctBy(::canonicalHomeItemId)
+                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                if (uniqueNewSongs.isNotEmpty() && seenShelfTitles.add(text.approvedNewSongs.trim().lowercase())) {
+                    add(
+                        HomeShelf(
+                            key = "approved_new_songs",
+                            title = text.approvedNewSongs,
+                            items = uniqueNewSongs,
+                            style = HomeShelfStyle.CAROUSEL,
+                        ),
+                    )
+                }
+            }
+
             if (isVisible("trending", text.charts)) {
                 val uniqueTrending =
                     state.trending

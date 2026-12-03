@@ -314,6 +314,18 @@ class HomeViewModel(
 
     init {
         AuthManager().restorePersistedSession()
+        scope.launch {
+            BlockedContent.version.collectLatest {
+                if (!Settings.shared.approvedArtistsOnly) {
+                    _uiState.update { it.copy(approvedNewSongs = emptyList()) }
+                    return@collectLatest
+                }
+                // Settle after list and audience changes before sampling artists again.
+                delay(3_000)
+                val items = ApprovedNewSongs.load()
+                _uiState.update { it.copy(approvedNewSongs = items) }
+            }
+        }
         val restoreGeneration = contentLoadGeneration
         scope.launch {
             combine(
@@ -2068,6 +2080,7 @@ class HomeViewModel(
         val speedDialPinnedIds: List<String> = emptyList(),
         val speedDialSurprisePinned: Boolean = false,
         val newReleases: List<AlbumItem> = emptyList(),
+        @Transient val approvedNewSongs: List<AlbumItem> = emptyList(),
         val keepListening: List<SongItem> = emptyList(),
         val forgottenFavorites: List<SongItem> = emptyList(),
         val communityPlaylist: List<PlaylistItem> = emptyList(),
