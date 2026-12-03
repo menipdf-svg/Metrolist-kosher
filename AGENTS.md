@@ -143,15 +143,6 @@ If a change breaks an existing test that falls outside the list, delete that tes
 
 עודכן: 2026-12-03. ריפו: `menipdf-svg/Metrolist-kosher` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **K-tune**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
 
-### כללים קבועים של מני
-- תמיד לענות בעברית, ולסיים כל תשובה בסיכום קצר.
-- לא מחכים לבנייה: דוחפים, ומתזמנים בדיקה עוד כמה דקות (`send_later`). אף פעם לא `sleep`.
-- אחרי בנייה מוצלחת תמיד ממזגים ל-main בלי לשאול (ff-only), ואז בנייה אחת סופית של main.
-- תמיד לשלוח קישור ישיר ל-APK: `https://github.com/menipdf-svg/Metrolist-kosher/actions/runs/<RUN>/artifacts/<id>` (id מ-`gh api repos/menipdf-svg/Metrolist-kosher/actions/runs/<RUN>/artifacts`).
-- לעולם לא לבנות או להציע וואטסאפ מותאם (Morphe וכד').
-- לא לשאול שאלות מיותרות. לא להרחיב מעבר למבוקש.
-- רשימות הזמרים נערכות כאן בשיחה, לא בגיט (ממוינות לפי א-ב).
-
 ### ארכיטקטורה שחשוב להכיר
 - **סינון מאושרים**: `shared/.../settings/BlockedContent.kt` (snapshot; `isOutsideApprovedArtists`, `filterHomeItems`, `filterAlbumPage`, `filterSongs`). עובד לפי מזהה ערוץ כשקיים, אחרת לפי שם.
 - **רשימות מרוחקות** בריפו `menipdf-svg/List-of-Approved-Singers`: `approved-artists.txt` (הרשימה המלאה), `approved-artists-dati.txt` (111 מזהים של דתיים), `blocked-songs.txt` (שירים חסומים). נטענות מחדש כל 10 דקות דרך `ApprovedArtistsRemote`.
