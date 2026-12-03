@@ -317,7 +317,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "K-tune"
+            manifestPlaceholders["appLabel"] = "YT kosher"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -340,7 +340,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "K-tune Debug"
+            manifestPlaceholders["appLabel"] = "YT kosher Debug"
         }
     }
 
