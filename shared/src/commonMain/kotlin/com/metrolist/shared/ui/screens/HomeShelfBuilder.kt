@@ -226,6 +226,23 @@ object HomeShelfBuilder {
                 }
             }
 
+            if (isVisible("approved_for_you", text.approvedForYou)) {
+                val uniqueForYou =
+                    state.approvedForYou
+                        .distinctBy(::canonicalHomeItemId)
+                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                if (uniqueForYou.isNotEmpty() && seenShelfTitles.add(text.approvedForYou.trim().lowercase())) {
+                    add(
+                        HomeShelf(
+                            key = "approved_for_you",
+                            title = text.approvedForYou,
+                            items = uniqueForYou,
+                            style = HomeShelfStyle.CAROUSEL,
+                        ),
+                    )
+                }
+            }
+
             if (isVisible("trending", text.charts)) {
                 val uniqueTrending =
                     state.trending

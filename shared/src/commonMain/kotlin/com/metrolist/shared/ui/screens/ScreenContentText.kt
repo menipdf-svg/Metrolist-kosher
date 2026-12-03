@@ -140,6 +140,7 @@ fun homeContentText() =
         speedDial = stringResource(Res.string.speed_dial),
         newReleases = stringResource(Res.string.new_releases),
         approvedNewSongs = stringResource(Res.string.home_new_songs),
+        approvedForYou = stringResource(Res.string.home_for_you),
         similarTo = stringResource(Res.string.similar_to),
         podcastsForYou = stringResource(Res.string.podcasts_for_you),
         charts = stringResource(Res.string.most_viewed_videos),

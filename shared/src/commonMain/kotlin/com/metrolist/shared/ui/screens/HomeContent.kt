@@ -173,6 +173,7 @@ data class HomeContentText(
     val speedDial: String,
     val newReleases: String,
     val approvedNewSongs: String,
+    val approvedForYou: String,
     val similarTo: String,
     val podcastsForYou: String,
     val charts: String,
