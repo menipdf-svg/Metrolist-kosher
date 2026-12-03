@@ -137,3 +137,55 @@ If a change breaks an existing test that falls outside the list, delete that tes
 - Do not approve or merge a PR with a missing or incomplete AI disclosure; ask the author to add it to the PR body. The PR disclosure workflow comments on missing declarations; reviewers must still check that the declared models are specific and accurate.
 - Reference a fixed issue in the PR body with `fixes: #<issue>` or `resolves: #<issue>`. Use `related to: #<issue>` when it is not resolved.
 - Keep issue references in the PR body, not the commit message. Only when pushing without a PR, put the reference in the commit message using the same keywords.
+
+
+## K-tune (Metrolist-kosher) — מצב הפרויקט
+
+עודכן: 2026-12-03. ריפו: `menipdf-svg/Metrolist-kosher` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **K-tune**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
+
+### כללים קבועים של מני
+- תמיד לענות בעברית, ולסיים כל תשובה בסיכום קצר.
+- לא מחכים לבנייה: דוחפים, ומתזמנים בדיקה עוד כמה דקות (`send_later`). אף פעם לא `sleep`.
+- אחרי בנייה מוצלחת תמיד ממזגים ל-main בלי לשאול (ff-only), ואז בנייה אחת סופית של main.
+- תמיד לשלוח קישור ישיר ל-APK: `https://github.com/menipdf-svg/Metrolist-kosher/actions/runs/<RUN>/artifacts/<id>` (id מ-`gh api repos/menipdf-svg/Metrolist-kosher/actions/runs/<RUN>/artifacts`).
+- לעולם לא לבנות או להציע וואטסאפ מותאם (Morphe וכד').
+- לא לשאול שאלות מיותרות. לא להרחיב מעבר למבוקש.
+- רשימות הזמרים נערכות כאן בשיחה, לא בגיט (ממוינות לפי א-ב).
+
+### ארכיטקטורה שחשוב להכיר
+- **סינון מאושרים**: `shared/.../settings/BlockedContent.kt` (snapshot; `isOutsideApprovedArtists`, `filterHomeItems`, `filterAlbumPage`, `filterSongs`). עובד לפי מזהה ערוץ כשקיים, אחרת לפי שם.
+- **רשימות מרוחקות** בריפו `menipdf-svg/List-of-Approved-Singers`: `approved-artists.txt` (הרשימה המלאה), `approved-artists-dati.txt` (111 מזהים של דתיים), `blocked-songs.txt` (שירים חסומים). נטענות מחדש כל 10 דקות דרך `ApprovedArtistsRemote`.
+- **קהל (חרדים/דתיים)**: הגדרה `approvedAudience` (`HAREDI` / `BOTH`). ריק = כמו חרדים בלבד. הבחירה חד-פעמית וסופית, בלוח "זמרים מאושרים" בהגדרות (`ApprovedArtistsPanel`). קובץ הדתיים מופחת מהמאושרים אלא אם נבחר BOTH. APK ישן מתעלם מהקובץ.
+- **דף הבית**: `HomeViewModel`, `HomeShelfBuilder`, `HomeContent` (`HomeGallery`). שורות שהוספנו: "שירים חדשים" (`ApprovedNewSongs`) ו"בשבילך" (`ApprovedForYou`), רק במצב "רק מאושרים".
+- **עברית**: קטלוג ייעודי לפורק `values-b+ary/strings.xml` (תג `ary`, "עברית מתוקן"), מותאם למונחי YouTube Music (69 מונחים נבחרים).
+
+### מה כבר ב-main
+- עברית מלוטשת + מונחי YTM, תיקוני מני ("מראה", "ערכת נושא", "טוקן").
+- בדיקות עדכון של Metrolist המקורי כבויות.
+- גרסה 0.8.0-beta, שם K-tune.
+- מאיר בנאי חסום לגמרי (בריפו הרשימות).
+- תיקון אלבום עם שירים חסרים (`filterAlbumPage`: שירים של אלבום מאושר נשארים).
+- תיקון שורות ריקות בדף הבית (גובה `HomeGallery` לפי `visibleRows`).
+- פיצול חרדים/דתיים (קוד ב-main, קובץ `approved-artists-dati.txt` בריפו הרשימות).
+
+### בעבודה (ענפים וסטטוס בנייה)
+- `feat/home-new-songs-shelf` (run 47063191092): שורת "שירים חדשים". קודם זמרים שמני עוקב אחריהם, אחריהם הכי מושמעים, והשלמה אקראית (עד 24 זמרים, 2 הוצאות אחרונות לכל אחד, עד 20 פריטים).
+- `feat/home-for-you-shelf` (run 47063734455, מבוסס על הקודם): שורת "בשבילך". רדיו של YouTube לפי השירים המושמעים ביותר ב-90 יום, מסונן למאושרים, בלי שירים ששמע כבר.
+- `refactor/settings-flat-root-list` (run 47063961594): מסך הגדרות ראשי שטוח, בלי כותרות קבוצה, כרטיס מעוגל לכל בלוק, ריווח 8dp.
+- בדיקה מתוזמנת ממזגת את שלושתם ל-main (ff-only) ומפעילה בנייה סופית אחת. הקוד של שלושתם עוד לא נבדק במכשיר.
+
+### החלטות פתוחות
+- **applicationId**: כיום `com.metrolist.music` (בדיבאג `.debug`). לפרסום ציבורי כנראה צריך מזהה חדש (התקנה נפרדת).
+- **חתימה**: workflow ה-release צריך סודות KEYSTORE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD. אי אפשר לקרוא או להגדיר אותם מכאן. אפשר ליצור keystore ולהדריך את מני.
+- **פיצול חרדים/דתיים**: ההקצאה הראשונית (111 דתיים) היא ניחוש. מני יכול להזיז שמות בקובץ הדתיים.
+- **ניסוחים**: "תוכן בוטה" מול "תוכן לא מתאים", "קליפ" מול "סרטון מוזיקה", מחרוזת stands_with_palestine.
+- **אימות במכשיר**: עברית כברירת מחדל, RTL, תאריכים, ריבוי, עמודי סינגלים, שהשורה של Tuna נעלמה, שטעינה אוטומטית של שירים נשארת במאושרים, ושהאלבום "חום ואהבה" שלם (אם לא, צריך קישור או מזהה UC של הזמר).
+- **רעיון עתידי**: רדיו אוטומטי אחרי סוף התור לפי הטעם של מני (רמה 2), בענף נפרד.
+
+### נושאים שהוחלט להפסיק
+- חסימת אינטרנט בהצטרפות לקבוצה ("שכח מזה").
+
+### כלי עבודה ומגבלות
+- בנייה: `gh workflow run build-android.yml --repo menipdf-svg/Metrolist-kosher --ref <branch> -f variant=debug`. גרסה ל-Android: versionCode קבוע 155, versionName מ-`gradle.properties`.
+- קומפילציה מקומית לא אפשרית, רק ב-CI. `gh` GraphQL חסום (להשתמש ב-REST). תוסף Chrome לא נגיש.
+- שמות זמרים: מחרוזות עבריות ב-`values-b+ary` בלבד, עם `'` רגיל.
