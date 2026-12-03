@@ -1023,8 +1023,10 @@ private fun HomeGallery(
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
+    // A shelf thinned by the approved-artists filter keeps only the rows it still fills.
+    val visibleRows = shelf.items.size.coerceIn(1, rows)
     val galleryModifier =
-        Modifier.fillMaxWidth().height(rowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
+        Modifier.fillMaxWidth().height(rowHeight * visibleRows + rowSpacing * (visibleRows - 1)).clipToBounds()
     val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
