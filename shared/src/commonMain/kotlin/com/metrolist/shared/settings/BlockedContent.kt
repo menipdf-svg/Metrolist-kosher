@@ -23,6 +23,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** Which approved artists are shown: Haredi artists only, or Haredi and Dati artists. The choice is made once. */
+object ApprovedAudience {
+    const val HAREDI = "HAREDI"
+    const val BOTH = "BOTH"
+}
+
 object BlockedContent {
     private val json = Json { ignoreUnknownKeys = true }
     private val _version = MutableStateFlow(0)
@@ -48,6 +54,8 @@ object BlockedContent {
         val approvedArtists: String,
         val approvedOnly: Boolean,
         val remoteSongIds: String,
+        val remoteDatiArtistIds: String,
+        val audience: String,
     )
 
     private class BlockLists(
@@ -71,12 +79,15 @@ object BlockedContent {
         val songs = storedSongs + (localSongIds - storedSongs.mapTo(mutableSetOf()) { it.id }).map { BlockedSong(it, it) }
         val artists = storedArtists + (artistIds - storedArtists.mapTo(mutableSetOf()) { it.id }).map { BlockedArtist(it, it) }
         val artistNames = artists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
+        // Until a choice is made, and for the Haredi-only choice, artists marked as Dati stay unapproved.
+        private val hiddenDatiIds =
+            if (sources.audience == ApprovedAudience.BOTH) emptySet() else csvSet(sources.remoteDatiArtistIds)
         val approvedArtists =
             try {
                 json.decodeFromString<List<ApprovedArtist>>(sources.approvedArtists)
             } catch (_: Exception) {
                 emptyList()
-            }
+            }.filterNot { it.id in hiddenDatiIds }
         val approvedArtistIds = approvedArtists.map { it.id }.toSet()
         val approvedArtistNames = approvedArtists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
     }
@@ -96,6 +107,8 @@ object BlockedContent {
                 settings.approvedArtistsJson,
                 settings.approvedArtistsOnly,
                 settings.remoteBlockedSongIds,
+                settings.remoteDatiArtistIds,
+                settings.approvedAudience,
             )
         return synchronized(cacheLock) {
             cachedLists?.takeIf { it.sources == sources } ?: BlockLists(sources).also { cachedLists = it }

@@ -871,6 +871,10 @@ class Settings(
     var approvedArtistsSourceToken by preference("")
     var approvedArtistsSourceUpdatedAt by preference(0L)
     var remoteBlockedSongIds by preference("")
+    var remoteDatiArtistIds by preference("")
+
+    /** One of [ApprovedAudience]; empty until the user chooses, and never changed afterwards. */
+    var approvedAudience by preference("")
     var lastLibraryRefreshEpoch by preference(LastLibraryRefreshEpochKey, 0L)
     var lastLibraryRefreshAccount by preference(LastLibraryRefreshAccountKey, "")
     var lastRemoteLibraryItemKeysJson by preference(LastRemoteLibraryItemKeysJsonKey, "[]")
@@ -1434,6 +1438,8 @@ class Settings(
                     "aiSlopBlocklistUpdatedAt",
                     "approvedArtistsSourceUpdatedAt",
                     "remoteBlockedSongIds",
+                    "remoteDatiArtistIds",
+                    "approvedAudience",
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     CarLightsDeviceAddressKey,
