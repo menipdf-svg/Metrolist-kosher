@@ -139,9 +139,9 @@ If a change breaks an existing test that falls outside the list, delete that tes
 - Keep issue references in the PR body, not the commit message. Only when pushing without a PR, put the reference in the commit message using the same keywords.
 
 
-## YT kosher (Metrolist-kosher) — מצב הפרויקט
+## K-tune (Metrolist-kosher) — מצב הפרויקט
 
-עודכן: 2026-12-03. ריפו: `menipdf-svg/Metrolist-kosher` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **YT kosher**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
+עודכן: 2026-12-03. ריפו: `menipdf-svg/Metrolist-kosher` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **K-tune**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
 
 ### ארכיטקטורה שחשוב להכיר
 - **סינון מאושרים**: `shared/.../settings/BlockedContent.kt` (snapshot; `isOutsideApprovedArtists`, `filterHomeItems`, `filterAlbumPage`, `filterSongs`). עובד לפי מזהה ערוץ כשקיים, אחרת לפי שם.
@@ -153,7 +153,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 ### מה כבר ב-main
 - עברית מלוטשת + מונחי YTM, תיקוני מני ("מראה", "ערכת נושא", "טוקן").
 - בדיקות עדכון של Metrolist המקורי כבויות.
-- גרסה 0.8.0-beta, שם YT kosher.
+- גרסה 0.8.0-beta, שם K-tune.
 - מאיר בנאי חסום לגמרי (בריפו הרשימות).
 - תיקון אלבום עם שירים חסרים (`filterAlbumPage`: שירים של אלבום מאושר נשארים).
 - תיקון שורות ריקות בדף הבית (גובה `HomeGallery` לפי `visibleRows`).
