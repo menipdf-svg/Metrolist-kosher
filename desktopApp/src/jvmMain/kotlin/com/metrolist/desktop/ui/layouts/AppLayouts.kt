@@ -92,13 +92,13 @@ import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.desktop_navigation_together
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.edit_sidebar
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.statistics
+import com.metrolist.shared.generated.resources.together
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
@@ -202,7 +202,7 @@ private fun DesktopNavigationScaffold(
                     NavigationId.LIBRARY -> Res.string.filter_library
                     NavigationId.HISTORY -> Res.string.menu_history
                     NavigationId.STATISTICS -> Res.string.statistics
-                    NavigationId.LISTEN_TOGETHER -> Res.string.desktop_navigation_together
+                    NavigationId.LISTEN_TOGETHER -> Res.string.together
                     else -> return@mapNotNull null
                 }
             AdaptiveNavigationItem(
