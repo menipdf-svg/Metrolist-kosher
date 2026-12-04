@@ -88,6 +88,7 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationTransition
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.settings.ApprovedAudienceDialog
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -111,6 +112,7 @@ fun AppContentHost(
         }
     }
     val navigator = LocalNavigator.current
+    ApprovedAudienceDialog()
     HiddenHomeItemsSnackbar(AppState.snackbarHostState)
     UnavailableSongSnackbar(AppState.snackbarHostState)
     ContentUndoHintsSnackbar(AppState.snackbarHostState) { page ->
