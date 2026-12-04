@@ -11,19 +11,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.utils.DesktopFontManager
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.shared.settings.FontOption
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.home_for_you
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.theme.MetrolistTypography
 import com.metrolist.shared.ui.theme.currentAppLocaleList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
+import java.text.Bidi
 import com.metrolist.shared.ui.theme.MetrolistTheme as SharedMetrolistTheme
 
 @Composable
@@ -75,6 +83,22 @@ fun AppTypography(): Typography {
     )
 }
 
+/**
+ * The JVM only marks a few language codes as right-to-left, so the fork's Hebrew catalog (tag "ary")
+ * would render left-to-right. The direction is read from the loaded catalog text instead.
+ */
+@Composable
+private fun appLayoutDirection(): LayoutDirection {
+    val sample = stringResource(Res.string.home_for_you)
+    return remember(sample) {
+        if (Bidi(sample, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT).baseIsLeftToRight()) {
+            LayoutDirection.Ltr
+        } else {
+            LayoutDirection.Rtl
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
@@ -96,7 +120,8 @@ fun MetrolistTheme(
             shapes = MaterialTheme.shapes,
             typography = AppTypography(),
             motionScheme = MotionScheme.expressive(),
-            content = content,
-        )
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection(), content = content)
+        }
     }
 }
