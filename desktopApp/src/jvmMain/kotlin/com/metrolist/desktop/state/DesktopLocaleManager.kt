@@ -1,6 +1,7 @@
 package com.metrolist.desktop.state
 
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.settings.FORK_HEBREW_LANGUAGE_TAG
 import com.metrolist.shared.settings.canonicalAppLanguageTag
 import com.metrolist.shared.utils.SystemLocale
 import com.metrolist.shared.utils.desktopSystemLocale
@@ -11,6 +12,8 @@ data class DesktopLanguage(
     val displayName: String? = null,
     val isSystem: Boolean = false,
 )
+
+private const val KOSHER_HEBREW_LABEL = "עברית מתוקן"
 
 object DesktopLocaleManager {
     const val SYSTEM = "SYSTEM"
@@ -33,14 +36,18 @@ object DesktopLocaleManager {
     fun apply(value: String?) {
         SystemLocale.current = systemLocale
         val selectedTag = selectionTag(value)
-        Locale.setDefault(if (selectedTag == SYSTEM) systemLocale else Locale.forLanguageTag(selectedTag))
+        Locale.setDefault(if (selectedTag == SYSTEM) systemLocale else resourceLocale(selectedTag))
     }
+
+    // Compose resources and the JVM know the fork Hebrew catalog as the standard he locale.
+    private fun resourceLocale(tag: String): Locale =
+        Locale.forLanguageTag(if (tag == FORK_HEBREW_LANGUAGE_TAG) "he" else tag)
 
     fun languages(): List<DesktopLanguage> =
         listOf(DesktopLanguage(SYSTEM, isSystem = true)) +
             bundledTags.map { tag ->
                 val locale = Locale.forLanguageTag(tag)
-                DesktopLanguage(tag, locale.getDisplayName(locale))
+                DesktopLanguage(tag, if (tag == FORK_HEBREW_LANGUAGE_TAG) KOSHER_HEBREW_LABEL else locale.getDisplayName(locale))
             }
 
     fun displayName(

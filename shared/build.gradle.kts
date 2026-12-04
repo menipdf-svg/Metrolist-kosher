@@ -507,9 +507,9 @@ val prepareComposeResourceAliases =
     tasks.register<Sync>("prepareComposeResourceAliases") {
         val catalog = layout.projectDirectory.dir("src/commonMain/composeResources")
         from(catalog)
-        mapOf("in" to "id", "iw" to "he").forEach { (legacy, modern) ->
-            from(catalog.dir("values-$legacy")) { into("values-$modern") }
-        }
+        from(catalog.dir("values-in")) { into("values-id") }
+        // The fork's complete Hebrew catalog replaces the upstream iw one, so Compose finds it under the he locale.
+        from(catalog.dir("values-b+ary")) { into("values-he") }
         into(layout.buildDirectory.dir("generated/composeResourceAliases"))
     }
 
