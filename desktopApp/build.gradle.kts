@@ -784,6 +784,10 @@ compose.desktop {
                         throw GradleException("Windows package version must fit MAJOR(0..255).MINOR(0..255): $major.$minor.$patch")
                     }
                     "$major.$minor.$patch"
+                } else if (platform == "mac" && versionComponents[0] == 0) {
+                    // jpackage on macOS rejects a leading 0, so 0.x.y ships as 1.x.y.
+                    val (_, minor, patch) = versionComponents
+                    "1.$minor.$patch"
                 } else {
                     versionComponents.joinToString(".")
                 }
