@@ -43,7 +43,7 @@ fun AccountPopupDialog(
     onNavigateToHistory: (() -> Unit)? = null,
     isLoggingOut: Boolean = false,
     showStatistics: Boolean = true,
-    showIntegrations: Boolean = true,
+    showIntegrations: Boolean = false,
     initialFocusRequester: FocusRequester? = null,
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
     afterMenuContent: (@Composable ColumnScope.((() -> Unit) -> Unit) -> Unit)? = null,

@@ -943,7 +943,7 @@ fun MobileApp(
                                                     }
                                                 },
                                                 showStatistics = true,
-                                                showIntegrations = true,
+                                                showIntegrations = false,
                                             )
                                         }
                                     }
