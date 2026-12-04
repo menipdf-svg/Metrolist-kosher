@@ -247,6 +247,7 @@ import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.settings.ApprovedAudienceDialog
 import com.metrolist.shared.ui.settings.DevtoolsEnabledSwitch
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
 import com.metrolist.shared.ui.settings.IosPlayerVisibilityEffect
@@ -338,6 +339,7 @@ fun MobileApp(
         onTokenLogin: () -> Unit,
     ) -> Unit,
 ) {
+    ApprovedAudienceDialog()
     var detailsSong by remember { mutableStateOf<SongItem?>(null) }
     val formatFileSize = rememberFileSizeFormatter()
     val scope = rememberCoroutineScope()
