@@ -39,7 +39,7 @@ import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 object DesktopUpdateManager {
-    private const val API_BASE = "https://api.github.com/repos/MetrolistGroup/Metrolist"
+    private const val API_BASE = "https://api.github.com/repos/menipdf-svg/Metrolist-kosher"
     internal const val RELEASES_URL = "$API_BASE/releases?per_page=50"
     private const val REGISTRY_PATH = "Software\\Metrolist\\Desktop"
     private const val MAX_MANAGER_BYTES = 128L * 1024 * 1024
@@ -67,7 +67,7 @@ object DesktopUpdateManager {
                         RecoveryRelease(
                             it.version,
                             it.url,
-                            it.canInstall(installationRoot() != null),
+                            it.canInstall(isInstallable()),
                         )
                     }
             }
@@ -88,11 +88,11 @@ object DesktopUpdateManager {
     suspend fun cachedReleases(): List<GitHubDesktopRelease> =
         withContext(Dispatchers.IO) {
             runCatching {
-                if (Settings.shared.updateCacheSource != "desktop-github-releases-metrolist-v1") {
+                if (Settings.shared.updateCacheSource != "desktop-github-releases-kosher-v1") {
                     Settings.shared.cachedUpdateReleasesJson = ""
                     Settings.shared.lastUpdateCheckTimestamp = 0L
                     Settings.shared.lastUpdateCheckAttemptTimestamp = 0L
-                    Settings.shared.updateCacheSource = "desktop-github-releases-metrolist-v1"
+                    Settings.shared.updateCacheSource = "desktop-github-releases-kosher-v1"
                 }
                 parseReleases(Settings.shared.cachedUpdateReleasesJson)
             }.getOrDefault(emptyList())
@@ -131,7 +131,7 @@ object DesktopUpdateManager {
             .firstOrNull { (includePrereleases || !it.prerelease) && isNewerDesktopVersion(it.version, currentVersion) }
 
     suspend fun canInstall(release: GitHubDesktopRelease): Boolean =
-        withContext(Dispatchers.IO) { release.canInstall(installationRoot() != null) }
+        withContext(Dispatchers.IO) { release.canInstall(isInstallable()) }
 
     fun cancelDownload() {
         activeDownload?.cancel()
@@ -144,6 +144,10 @@ object DesktopUpdateManager {
         withContext(Dispatchers.IO) {
             mutableDownloadProgress.value = null
             runCatching {
+                if (OsUtil.isMac) {
+                    installOnMac(version, onLaunched)
+                    return@runCatching
+                }
                 val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
                 val release = getRelease("$API_BASE/releases/tags/v$version")
                 val errorMsg = getString(Res.string.update_not_published_stable)
@@ -189,6 +193,38 @@ object DesktopUpdateManager {
                 .also { activeDownload = null }
         }
 
+    private fun isInstallable(): Boolean = installationRoot() != null || macBundle() != null
+
+    private fun macBundle(): Path? =
+        if (OsUtil.isMac) MacUpdateInstaller.runningBundle()?.takeIf(MacUpdateInstaller::canReplace) else null
+
+    private suspend fun installOnMac(
+        version: String,
+        onLaunched: suspend () -> Unit,
+    ) {
+        val bundle = checkNotNull(macBundle()) { "The app is not in a writable location" }
+        val release = getRelease("$API_BASE/releases/tags/v$version")
+        val errorMsg = getString(Res.string.update_not_published_stable)
+        check(release.tagName == "v$version" && release.canInstall(registeredInstallation = true)) { errorMsg }
+        val asset = checkNotNull(release.macImage) { "Release v$version has no macOS image for this Mac" }
+        check(asset.state == "uploaded") { "The update is not ready" }
+        check(asset.size > 0) { "The update has an invalid size" }
+        val expectedDigest = parseGitHubSHA256(asset.digest)
+        val directory = Files.createTempDirectory("ytkosher-download")
+        val image = directory.resolve(asset.name)
+        try {
+            download(asset, image, expectedDigest)
+            currentCoroutineContext().ensureActive()
+            withContext(NonCancellable) {
+                MacUpdateInstaller.stageAndRelaunch(image, bundle, ProcessHandle.current().pid())
+                onLaunched()
+            }
+        } finally {
+            Files.deleteIfExists(image)
+            Files.deleteIfExists(directory)
+        }
+    }
+
     private fun getRelease(url: String): GitHubDesktopRelease = json.decodeFromString(getReleaseJson(url))
 
     private fun getReleaseJson(url: String): String {
@@ -198,7 +234,7 @@ object DesktopUpdateManager {
                 .url(url)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2026-03-10")
-                .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
+                .header("User-Agent", "YT-kosher-Desktop/${BuildConfig.APP_VERSION}")
                 .build()
         return client.newCall(request).execute().use { response ->
             check(response.isSuccessful) { "GitHub returned ${response.code}" }
@@ -215,7 +251,7 @@ object DesktopUpdateManager {
             Request
                 .Builder()
                 .url(asset.downloadUrl)
-                .header("User-Agent", "Metrolist-Desktop/${BuildConfig.APP_VERSION}")
+                .header("User-Agent", "YT-kosher-Desktop/${BuildConfig.APP_VERSION}")
                 .build()
         val call = client.newCall(request)
         activeDownload = call
@@ -309,11 +345,18 @@ data class GitHubDesktopRelease(
                         else -> asset.name.endsWith("-linux-${desktopArchitecture()}.AppImage")
                     }
             }
+    val macImage: GitHubDesktopAsset?
+        get() =
+            assets.firstOrNull { asset ->
+                asset.state == "uploaded" &&
+                    asset.name.startsWith("ytkosher-macos-${desktopArchitecture()}-") &&
+                    asset.name.endsWith(".dmg")
+            }
     val installer: GitHubDesktopAsset?
         get() = assets.singleOrNull { it.name == "metrolist-installer-windows-x64-$version.exe" }
     val url: String get() =
         nightlyAsset?.takeIf { isNightly }?.downloadUrl
-            ?: "https://github.com/MetrolistGroup/Metrolist/releases/tag/$tagName"
+            ?: "https://github.com/menipdf-svg/Metrolist-kosher/releases/tag/$tagName"
 
     internal fun canInstall(registeredInstallation: Boolean): Boolean =
         registeredInstallation && !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
