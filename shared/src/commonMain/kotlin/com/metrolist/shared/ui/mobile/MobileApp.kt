@@ -1629,7 +1629,6 @@ fun MobileApp(
                                         Settings.shared.devtoolsUnlocked = true
                                         appRevision++
                                     },
-                                    onPlayFavoriteSong = ::playVideo,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
