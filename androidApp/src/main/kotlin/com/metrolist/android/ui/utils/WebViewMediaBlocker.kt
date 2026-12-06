@@ -12,8 +12,28 @@ import java.io.ByteArrayInputStream
 
 private val blockedExtensions =
     setOf(
-        "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg", "ico",
-        "mp4", "webm", "mkv", "mov", "m4v", "m3u8", "mpd", "ts", "mp3", "m4a", "ogg", "wav", "aac",
+        "jpg",
+        "jpeg",
+        "png",
+        "gif",
+        "webp",
+        "avif",
+        "bmp",
+        "svg",
+        "ico",
+        "mp4",
+        "webm",
+        "mkv",
+        "mov",
+        "m4v",
+        "m3u8",
+        "mpd",
+        "ts",
+        "mp3",
+        "m4a",
+        "ogg",
+        "wav",
+        "aac",
     )
 
 /** Disables image loading and media autoplay for in-app login pages. */
