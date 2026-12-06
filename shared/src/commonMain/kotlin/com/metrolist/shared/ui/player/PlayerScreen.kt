@@ -2352,7 +2352,7 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
-                                                        showLabels = true,
+                                                        showLabels = false,
                                                         sideButtonContainerColor = sideButtonContainerColor,
                                                         sideButtonContentColor = sideButtonContentColor,
                                                         useRoundedRect = Settings.shared.useRoundedRectPlayButton,

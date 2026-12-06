@@ -162,6 +162,10 @@ fun PlayerPrimaryControls(
     val isPlayPausePressed by playPauseInteractionSource.collectIsPressedAsState()
 
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
+
+    // Icon-only centre button: much narrower and a bit shorter than the labelled pill.
+    val iconOnlyFactor = if (showLabels) 1f else 0.55f
+    val playButtonHeight = if (showLabels) buttonHeight else buttonHeight * 0.8f
     val playPauseWeight by animateFloatAsState(
         targetValue =
             (
@@ -172,7 +176,7 @@ fun PlayerPrimaryControls(
                 } else {
                     1.9f
                 }
-            ) * compactFactor,
+            ) * compactFactor * iconOnlyFactor,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
         label = "playPauseWeight",
     )
@@ -208,7 +212,9 @@ fun PlayerPrimaryControls(
     val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
     val isCompact = buttonHeight < 52.dp
     val minPlayWidth =
-        if (buttonHeight < 40.dp) {
+        if (!showLabels) {
+            playButtonHeight
+        } else if (buttonHeight < 40.dp) {
             44.dp
         } else if (buttonHeight < 48.dp) {
             80.dp
@@ -275,7 +281,7 @@ fun PlayerPrimaryControls(
                 contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
                 modifier =
                     Modifier
-                        .height(buttonHeight)
+                        .height(playButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .widthIn(min = minPlayWidth)
                         .weight(playPauseWeight)
