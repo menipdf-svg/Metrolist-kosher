@@ -571,6 +571,10 @@
   <string name="approved_audience_confirm_title">אישור הבחירה</string>
   <string name="approved_audience_confirm_message">הבחירה שלך: %1$s. לא ניתן לשנות אותה בהמשך.</string>
   <string name="approved_audience_chosen">אושרו: %1$s</string>
+  <string name="video_choice_title">מה להציג</string>
+  <string name="video_choice_desc">בחירה חד-פעמית. לא ניתן לשנות אותה בהמשך.</string>
+  <string name="video_choice_music_only">מוזיקה בלבד</string>
+  <string name="video_choice_with_clips">מוזיקה וגם קליפים</string>
   <string name="approved_artists_empty">אין אמנים מאושרים</string>
   <string name="approved_artists_empty_desc">חפשו אמן למעלה ואשרו אותו באמצעות הקוד כדי לאפשר את המוזיקה שלו כשהמסנן פעיל</string>
   <string name="remove_approval">הסר אישור</string>

@@ -1025,15 +1025,6 @@ private fun SettingsGroupRegistryBuilder.videoPlaybackSettings(host: SharedSetti
                 },
             )
         }
-    switch(
-        id = "musicVideoPlaybackEnabled",
-        title = stringResource(Res.string.play_music_videos),
-        description = stringResource(Res.string.play_music_videos_description),
-        checked = settings.musicVideoPlaybackEnabled,
-    ) { enabled ->
-        settings.musicVideoPlaybackEnabled = enabled
-        host.onSettingChanged(SettingsChangeEffect.VIDEO_PLAYBACK, enabled)
-    }
     choice(
         id = "musicVideoQuality",
         title = stringResource(Res.string.music_video_quality),

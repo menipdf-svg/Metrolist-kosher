@@ -146,16 +146,6 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
             }
             switch(
-                id = "hideVideoSongs",
-                title = stringResource(Res.string.hide_video_songs),
-                description = stringResource(Res.string.hide_video_songs_desc),
-                checked = settings.hideVideoSongs,
-            ) {
-                settings.hideVideoSongs = it
-                BlockedContent.contentFiltersChanged()
-                host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
-            }
-            switch(
                 id = "hideNonMusicalVideos",
                 title = stringResource(Res.string.hide_non_musical_videos),
                 description = stringResource(Res.string.hide_non_musical_videos_desc),

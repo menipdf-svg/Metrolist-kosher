@@ -874,6 +874,9 @@ class Settings(
 
     /** One of [ApprovedAudience]; empty until the user chooses, and never changed afterwards. */
     var approvedAudience by preference("")
+
+    /** True once the first-launch choice between music only and music with video clips was made. */
+    var videoClipsChoiceMade by preference(false)
     var lastLibraryRefreshEpoch by preference(LastLibraryRefreshEpochKey, 0L)
     var lastLibraryRefreshAccount by preference(LastLibraryRefreshAccountKey, "")
     var lastRemoteLibraryItemKeysJson by preference(LastRemoteLibraryItemKeysJsonKey, "[]")
@@ -1439,6 +1442,7 @@ class Settings(
                     "remoteBlockedSongIds",
                     "remoteDatiArtistIds",
                     "approvedAudience",
+                    "videoClipsChoiceMade",
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     CarLightsDeviceAddressKey,

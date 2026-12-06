@@ -1296,6 +1296,10 @@
     <string name="approved_audience_confirm_title">Confirm your choice</string>
     <string name="approved_audience_confirm_message">You chose: %1$s. This cannot be changed later.</string>
     <string name="approved_audience_chosen">Approved: %1$s</string>
+    <string name="video_choice_title">What to show</string>
+    <string name="video_choice_desc">Choose once. This cannot be changed later.</string>
+    <string name="video_choice_music_only">Music only</string>
+    <string name="video_choice_with_clips">Music and video clips</string>
     <!-- Translators: Empty-state message for the approved artists list in the settings. -->
     <string name="approved_artists_empty">No approved artists</string>
     <!-- Translators: Supporting text beneath the approved artists empty option in the settings. -->
