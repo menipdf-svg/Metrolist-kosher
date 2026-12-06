@@ -163,9 +163,8 @@ fun PlayerPrimaryControls(
 
     val compactFactor = if (buttonHeight < 48.dp) 0.55f else 1f
 
-    // Icon-only centre button: much narrower and a bit shorter than the labelled pill.
+    // Icon-only centre button: much narrower than the labelled pill.
     val iconOnlyFactor = if (showLabels) 1f else 0.55f
-    val playButtonHeight = if (showLabels) buttonHeight else buttonHeight * 0.8f
     val playPauseWeight by animateFloatAsState(
         targetValue =
             (
@@ -210,6 +209,8 @@ fun PlayerPrimaryControls(
     )
 
     val effectiveSideButtonHeight = sideButtonHeight ?: buttonHeight
+    // The icon-only centre button matches the side buttons' height so the three line up.
+    val playButtonHeight = if (showLabels) buttonHeight else effectiveSideButtonHeight
     val isCompact = buttonHeight < 52.dp
     val minPlayWidth =
         if (!showLabels) {
