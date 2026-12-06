@@ -74,7 +74,6 @@ import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.generated.resources.spotify_preview_summary
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
-import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
@@ -574,6 +573,7 @@ internal fun SpotifyDestinationDialog(
     }
 }
 
+// Playlist cover images are intentionally not loaded; only the initial letter is shown.
 @Composable
 private fun SpotifyArtwork(
     imageUrl: String?,
@@ -595,13 +595,6 @@ private fun SpotifyArtwork(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
-            if (!imageUrl.isNullOrBlank()) {
-                AsyncImage(
-                    url = imageUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
         }
     }
 }

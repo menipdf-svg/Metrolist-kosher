@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -66,7 +65,6 @@ import com.metrolist.shared.generated.resources.spotify_selected_playlist_count
 import com.metrolist.shared.generated.resources.spotify_track_limit_warning
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
-import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
@@ -387,6 +385,7 @@ private fun SpotifyPlaylistArtwork(playlist: PlaylistMeta) {
     SpotifyPlaylistArtwork(playlist.image)
 }
 
+// Playlist cover images are intentionally not loaded; only a placeholder icon is shown.
 @Composable
 private fun SpotifyPlaylistArtwork(imageUrl: String?) {
     Box(
@@ -402,13 +401,5 @@ private fun SpotifyPlaylistArtwork(imageUrl: String?) {
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (!imageUrl.isNullOrBlank()) {
-            AsyncImage(
-                url = imageUrl,
-                modifier = Modifier.fillMaxSize(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-            )
-        }
     }
 }
