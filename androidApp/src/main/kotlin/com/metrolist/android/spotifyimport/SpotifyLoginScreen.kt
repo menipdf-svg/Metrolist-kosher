@@ -9,6 +9,7 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -48,6 +49,8 @@ import androidx.core.net.toUri
 import com.metrolist.android.playlistimport.ProviderLoginWindow
 import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.openExternalLoginUrl
+import com.metrolist.android.ui.utils.blockImagesAndMedia
+import com.metrolist.android.ui.utils.blockedMediaResponseOrNull
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
@@ -171,6 +174,14 @@ fun SpotifyLoginScreen(
                                         scope.launch { pageError = getString(Res.string.spotify_login_page_failed, error.description) }
                                     }
 
+                                    override fun shouldInterceptRequest(
+                                        view: WebView,
+                                        request: WebResourceRequest,
+                                    ): WebResourceResponse? {
+                                        val blocked = request.blockedMediaResponseOrNull()
+                                        return blocked ?: super.shouldInterceptRequest(view, request)
+                                    }
+
                                     override fun shouldOverrideUrlLoading(
                                         view: WebView,
                                         request: WebResourceRequest,
@@ -192,6 +203,8 @@ fun SpotifyLoginScreen(
                                 allowContentAccess = false
                                 cacheMode = WebSettings.LOAD_DEFAULT
                                 userAgentString = WebSettings.getDefaultUserAgent(webViewContext)
+                                // Never load images or media in the login page.
+                                blockImagesAndMedia()
                             }
                             webChromeClient = WebChromeClient()
                             loadUrl(SPOTIFY_LOGIN_URL)

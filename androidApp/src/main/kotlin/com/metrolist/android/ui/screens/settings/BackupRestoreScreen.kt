@@ -2026,33 +2026,6 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         },
                     ),
                     SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_deezer),
-                        description = stringResource(Res.string.import_provider_deezer_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            deezerInputUrl.clearText()
-                            showDeezerProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_tidal),
-                        description = stringResource(Res.string.import_provider_tidal_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            tidalInputUrl.clearText()
-                            showTidalProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
-                        title = stringResource(Res.string.import_provider_amazon),
-                        description = stringResource(Res.string.import_provider_amazon_desc),
-                        enabled = controlsEnabled,
-                        onClick = {
-                            amazonInputUrl.clearText()
-                            showAmazonProviderDialog = true
-                        },
-                    ),
-                    SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_file),
                         description = stringResource(Res.string.import_provider_file_desc),
                         enabled = controlsEnabled,
