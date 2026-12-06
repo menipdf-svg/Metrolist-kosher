@@ -5204,6 +5204,7 @@
     <string name="about_play_favorite_song">Do you want to play their favorite song?</string>
     <string name="about_ktune_developer">Developed by super-star</string>
     <string name="about_ktune_mission">This project supports Torah learners and mitzvah observers according to the Shulchan Aruch</string>
+    <string name="about_star_on_github">⭐ Star K-tune on GitHub</string>
     <!-- Translators: Label for about mini player follow artist in the mini player. -->
     <string name="mini_player_subscribe_artist">Subscribe to artist</string>
     <!-- Translators: Content description for the artist subscription button in the mini player. -->

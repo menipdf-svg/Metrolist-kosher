@@ -2340,6 +2340,7 @@
   <string name="about_play_favorite_song">להשמיע את השיר האהוב עליהם?</string>
   <string name="about_ktune_developer">פותח ע"י super-star</string>
   <string name="about_ktune_mission">הפרויקט הזה תומך בלומדי התורה ושומרי המצוות ע"פ הוראות השולחן ערוך</string>
+  <string name="about_star_on_github">⭐ תנו כוכב ל-K-tune ב-GitHub</string>
   <string name="mini_player_subscribe_artist">הירשם לאמן</string>
   <string name="mini_player_unsubscribe_artist">בטל מנוי לאמן</string>
   <string name="subscribed_to_artist">נרשמת כמנוי ל־%1$s</string>
