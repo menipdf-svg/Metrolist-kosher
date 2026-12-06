@@ -42,6 +42,7 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -76,6 +78,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
@@ -226,162 +229,165 @@ fun PlayerPrimaryControls(
     val iconSize = if (isCompact) 20.dp else 24.dp
     val loadingText = stringResource(Res.string.loading)
 
-    Row(
-        modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        FilledTonalButton(
-            onClick = { onSkipPrevious?.invoke() },
-            enabled = onSkipPrevious != null,
-            shapes = ButtonDefaults.shapes(shape = sideShape),
-            interactionSource = prevInteractionSource,
-            colors =
-                ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.8f),
-                    contentColor = sideButtonContentColor,
-                ),
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-            modifier =
-                Modifier
-                    .height(effectiveSideButtonHeight)
-                    .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(backButtonWeight)
-                    .tvFocusHighlight(sideShape, scale = 1f)
-                    .playerControlBlend(),
+    // Media transport buttons keep their physical order (previous left, next right) in RTL, like system media controls.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = modifier.wrapContentWidth(Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
-        }
-
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
-
-        FilledTonalButton(
-            onClick = {
-                haptics.toggle(!isPlaying)
-                onTogglePlay()
-            },
-            shapes = ButtonDefaults.shapes(shape = playShape),
-            interactionSource = playPauseInteractionSource,
-            colors =
-                ButtonDefaults.filledTonalButtonColors(
-                    containerColor = centerButtonContainerColor,
-                    contentColor = centerButtonContentColor,
-                ),
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-            modifier =
-                Modifier
-                    .height(buttonHeight)
-                    .pointerHoverIcon(PointerIcon.Hand)
-                    .widthIn(min = minPlayWidth)
-                    .weight(playPauseWeight)
-                    .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
-                    .then(
-                        if (playPauseFocusRequester != null) {
-                            Modifier.focusRequester(playPauseFocusRequester)
-                        } else {
-                            Modifier
-                        },
+            FilledTonalButton(
+                onClick = { onSkipPrevious?.invoke() },
+                enabled = onSkipPrevious != null,
+                shapes = ButtonDefaults.shapes(shape = sideShape),
+                interactionSource = prevInteractionSource,
+                colors =
+                    ButtonDefaults.filledTonalButtonColors(
+                        containerColor = sideButtonContainerColor.copy(alpha = 0.8f),
+                        contentColor = sideButtonContentColor,
                     ),
-        ) {
-            if (isLoading && showLoadingIndicator) {
-                LoadingIndicator(
-                    modifier =
-                        Modifier.size(if (isCompact) 20.dp else 28.dp).semantics {
-                            contentDescription = loadingText
-                        },
-                    color = LocalContentColor.current,
-                )
-            } else {
-                Row(
-                    modifier = Modifier.padding(horizontal = if (isCompact) 0.dp else 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                        if (showLabels) {
-                            null
-                        } else if (isPlaying) {
-                            pauseText
-                        } else {
-                            playText
-                        },
-                        modifier =
-                            Modifier.size(
-                                if (isCompact) {
-                                    20.dp
-                                } else if (showLabels) {
-                                    28.dp
-                                } else {
-                                    IconButtonDefaults.largeIconSize
-                                },
-                            ),
-                    )
-                    if (showLabels) {
-                        val playPauseText = if (isPlaying) pauseText else playText
-                        val labelEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-                        val labelSpatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
-                        Spacer(Modifier.width(if (isCompact) 6.dp else 10.dp))
-                        AnimatedContent(
-                            targetState = playPauseText,
-                            modifier =
-                                Modifier.weight(1f, fill = false).clearAndSetSemantics {
-                                    text = AnnotatedString(playPauseText)
-                                },
-                            transitionSpec = {
-                                (fadeIn(labelEffectsSpec) togetherWith fadeOut(labelEffectsSpec))
-                                    .using(SizeTransform { _, _ -> labelSpatialSpec })
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                modifier =
+                    Modifier
+                        .height(effectiveSideButtonHeight)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .weight(backButtonWeight)
+                        .tvFocusHighlight(sideShape, scale = 1f)
+                        .playerControlBlend(),
+            ) {
+                Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
+            }
+
+            Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+
+            FilledTonalButton(
+                onClick = {
+                    haptics.toggle(!isPlaying)
+                    onTogglePlay()
+                },
+                shapes = ButtonDefaults.shapes(shape = playShape),
+                interactionSource = playPauseInteractionSource,
+                colors =
+                    ButtonDefaults.filledTonalButtonColors(
+                        containerColor = centerButtonContainerColor,
+                        contentColor = centerButtonContentColor,
+                    ),
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                modifier =
+                    Modifier
+                        .height(buttonHeight)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .widthIn(min = minPlayWidth)
+                        .weight(playPauseWeight)
+                        .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
+                        .then(
+                            if (playPauseFocusRequester != null) {
+                                Modifier.focusRequester(playPauseFocusRequester)
+                            } else {
+                                Modifier
                             },
-                            contentAlignment = Alignment.Center,
-                            label = "playPauseLabel",
-                        ) { labelText ->
-                            Text(
-                                labelText,
-                                style =
-                                    (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
-                                        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
-                                    ),
-                                autoSize =
+                        ),
+            ) {
+                if (isLoading && showLoadingIndicator) {
+                    LoadingIndicator(
+                        modifier =
+                            Modifier.size(if (isCompact) 20.dp else 28.dp).semantics {
+                                contentDescription = loadingText
+                            },
+                        color = LocalContentColor.current,
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.padding(horizontal = if (isCompact) 0.dp else 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                            if (showLabels) {
+                                null
+                            } else if (isPlaying) {
+                                pauseText
+                            } else {
+                                playText
+                            },
+                            modifier =
+                                Modifier.size(
                                     if (isCompact) {
-                                        null
+                                        20.dp
+                                    } else if (showLabels) {
+                                        28.dp
                                     } else {
-                                        TextAutoSize.StepBased(
-                                            minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                                            maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
-                                        )
+                                        IconButtonDefaults.largeIconSize
                                     },
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                                ),
+                        )
+                        if (showLabels) {
+                            val playPauseText = if (isPlaying) pauseText else playText
+                            val labelEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                            val labelSpatialSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+                            Spacer(Modifier.width(if (isCompact) 6.dp else 10.dp))
+                            AnimatedContent(
+                                targetState = playPauseText,
+                                modifier =
+                                    Modifier.weight(1f, fill = false).clearAndSetSemantics {
+                                        text = AnnotatedString(playPauseText)
+                                    },
+                                transitionSpec = {
+                                    (fadeIn(labelEffectsSpec) togetherWith fadeOut(labelEffectsSpec))
+                                        .using(SizeTransform { _, _ -> labelSpatialSpec })
+                                },
+                                contentAlignment = Alignment.Center,
+                                label = "playPauseLabel",
+                            ) { labelText ->
+                                Text(
+                                    labelText,
+                                    style =
+                                        (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
+                                            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                                        ),
+                                    autoSize =
+                                        if (isCompact) {
+                                            null
+                                        } else {
+                                            TextAutoSize.StepBased(
+                                                minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                                maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                                            )
+                                        },
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
 
-        Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
+            Spacer(Modifier.width(if (isCompact) 6.dp else 8.dp))
 
-        FilledTonalButton(
-            onClick = { onSkipNext?.invoke() },
-            enabled = onSkipNext != null,
-            shapes = ButtonDefaults.shapes(shape = sideShape),
-            interactionSource = nextInteractionSource,
-            colors =
-                ButtonDefaults.filledTonalButtonColors(
-                    containerColor = sideButtonContainerColor.copy(alpha = 0.85f),
-                    contentColor = sideButtonContentColor,
-                ),
-            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-            modifier =
-                Modifier
-                    .height(effectiveSideButtonHeight)
-                    .pointerHoverIcon(PointerIcon.Hand)
-                    .weight(nextButtonWeight)
-                    .tvFocusHighlight(sideShape, scale = 1f)
-                    .playerControlBlend(),
-        ) {
-            Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+            FilledTonalButton(
+                onClick = { onSkipNext?.invoke() },
+                enabled = onSkipNext != null,
+                shapes = ButtonDefaults.shapes(shape = sideShape),
+                interactionSource = nextInteractionSource,
+                colors =
+                    ButtonDefaults.filledTonalButtonColors(
+                        containerColor = sideButtonContainerColor.copy(alpha = 0.85f),
+                        contentColor = sideButtonContentColor,
+                    ),
+                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                modifier =
+                    Modifier
+                        .height(effectiveSideButtonHeight)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .weight(nextButtonWeight)
+                        .tvFocusHighlight(sideShape, scale = 1f)
+                        .playerControlBlend(),
+            ) {
+                Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
+            }
         }
     }
 }

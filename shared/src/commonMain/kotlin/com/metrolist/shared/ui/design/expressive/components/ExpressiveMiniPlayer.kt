@@ -36,6 +36,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -312,103 +313,106 @@ fun ExpressiveMiniPlayer(
                 }
                 if (buttons.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
-                    Row(
-                        modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        buttons.forEach { button ->
-                            when (button) {
-                                ExpressiveMiniPlayerButton.PREVIOUS -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipPrevious,
-                                        description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipPrevious,
-                                        onClick = onSkipPrevious,
-                                    )
-                                }
+                    // Media transport buttons keep their physical order (previous left, next right) in RTL, like system media controls.
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Row(
+                            modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            buttons.forEach { button ->
+                                when (button) {
+                                    ExpressiveMiniPlayerButton.PREVIOUS -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.Rounded.SkipPrevious,
+                                            description = stringResource(Res.string.previous),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = canSkipPrevious,
+                                            onClick = onSkipPrevious,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            playbackActionIcon
-                                                ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                                        description = playLabel,
-                                        background = scheme.primary,
-                                        tint = scheme.onPrimary,
-                                        enabled = playbackEnabled,
-                                        onClick = onTogglePlay,
-                                    )
-                                }
+                                    ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
+                                        ExpressiveMiniButton(
+                                            icon =
+                                                playbackActionIcon
+                                                    ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                            description = playLabel,
+                                            background = scheme.primary,
+                                            tint = scheme.onPrimary,
+                                            enabled = playbackEnabled,
+                                            onClick = onTogglePlay,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.NEXT -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipNext,
-                                        description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipNext,
-                                        onClick = onSkipNext,
-                                    )
-                                }
+                                    ExpressiveMiniPlayerButton.NEXT -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.Rounded.SkipNext,
+                                            description = stringResource(Res.string.next),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = canSkipNext,
+                                            onClick = onSkipNext,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.PLAYLIST -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
-                                        description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onAddToPlaylist != null,
-                                        onClick = {
-                                            haptics.perform(HapticEvent.PRESS)
-                                            onAddToPlaylist?.invoke()
-                                        },
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.SUBSCRIBE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            if (isArtistSubscribed) {
-                                                MetrolistIcons.Filled.PersonRemove
-                                            } else {
-                                                MetrolistIcons.Filled.PersonAdd
+                                    ExpressiveMiniPlayerButton.PLAYLIST -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                            description = stringResource(Res.string.add_to_playlist),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = onAddToPlaylist != null,
+                                            onClick = {
+                                                haptics.perform(HapticEvent.PRESS)
+                                                onAddToPlaylist?.invoke()
                                             },
-                                        description =
-                                            stringResource(
-                                                if (isArtistSubscribed) {
-                                                    Res.string.mini_player_unsubscribe_artist
-                                                } else {
-                                                    Res.string.mini_player_subscribe_artist
-                                                },
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onSubscribeToggle != null,
-                                        onClick = {
-                                            haptics.toggle(!isArtistSubscribed)
-                                            onSubscribeToggle?.invoke()
-                                        },
-                                    )
-                                }
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.LIKE -> {
-                                    ExpressiveMiniButton(
-                                        icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
-                                        description =
-                                            stringResource(
-                                                if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = if (isLiked) scheme.error else scheme.primary,
-                                        enabled = onLike != null,
-                                        onClick = {
-                                            haptics.toggle(!isLiked)
-                                            onLike?.invoke()
-                                        },
-                                    )
+                                    ExpressiveMiniPlayerButton.SUBSCRIBE -> {
+                                        ExpressiveMiniButton(
+                                            icon =
+                                                if (isArtistSubscribed) {
+                                                    MetrolistIcons.Filled.PersonRemove
+                                                } else {
+                                                    MetrolistIcons.Filled.PersonAdd
+                                                },
+                                            description =
+                                                stringResource(
+                                                    if (isArtistSubscribed) {
+                                                        Res.string.mini_player_unsubscribe_artist
+                                                    } else {
+                                                        Res.string.mini_player_subscribe_artist
+                                                    },
+                                                ),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = onSubscribeToggle != null,
+                                            onClick = {
+                                                haptics.toggle(!isArtistSubscribed)
+                                                onSubscribeToggle?.invoke()
+                                            },
+                                        )
+                                    }
+
+                                    ExpressiveMiniPlayerButton.LIKE -> {
+                                        ExpressiveMiniButton(
+                                            icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                            description =
+                                                stringResource(
+                                                    if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
+                                                ),
+                                            background = scheme.onPrimary,
+                                            tint = if (isLiked) scheme.error else scheme.primary,
+                                            enabled = onLike != null,
+                                            onClick = {
+                                                haptics.toggle(!isLiked)
+                                                onLike?.invoke()
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
