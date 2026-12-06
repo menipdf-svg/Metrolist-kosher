@@ -5,6 +5,8 @@
 
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
+// K-tune is a fork of Metrolist (https://github.com/MetrolistGroup/Metrolist), licensed under GPL-3.0.
+// The attribution is kept in source only; see LICENSE.
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.foundation.Image
