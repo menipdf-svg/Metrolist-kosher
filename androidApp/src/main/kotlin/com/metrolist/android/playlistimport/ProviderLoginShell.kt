@@ -145,7 +145,10 @@ internal fun <Credentials> ProviderLoginShell(
                                     override fun shouldInterceptRequest(
                                         view: WebView,
                                         request: WebResourceRequest,
-                                    ): WebResourceResponse? = request.blockedMediaResponseOrNull() ?: super.shouldInterceptRequest(view, request)
+                                    ): WebResourceResponse? {
+                                        val blocked = request.blockedMediaResponseOrNull()
+                                        return blocked ?: super.shouldInterceptRequest(view, request)
+                                    }
 
                                     override fun onPageStarted(
                                         view: WebView,
