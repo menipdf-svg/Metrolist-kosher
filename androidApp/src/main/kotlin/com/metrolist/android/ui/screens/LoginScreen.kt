@@ -14,6 +14,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -64,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.metrolist.android.ui.isTrustedLoginUrl
+import com.metrolist.android.ui.utils.blockImagesAndMedia
+import com.metrolist.android.ui.utils.blockedMediaResponseOrNull
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.innertubex.models.response.AccountsListResponse
 import com.metrolist.shared.auth.AccountDiscoveryAction
@@ -188,6 +191,7 @@ private fun WebSettings.configureForLogin(userAgent: String) {
     builtInZoomControls = true
     displayZoomControls = false
     cacheMode = WebSettings.LOAD_DEFAULT
+    blockImagesAndMedia()
     setSupportMultipleWindows(true)
     userAgentString = userAgent
 }
@@ -511,6 +515,11 @@ fun LoginScreen(
                             webViewRef = this
                             webViewClient =
                                 object : WebViewClient() {
+                                    override fun shouldInterceptRequest(
+                                        view: WebView,
+                                        request: WebResourceRequest,
+                                    ): WebResourceResponse? = request.blockedMediaResponseOrNull() ?: super.shouldInterceptRequest(view, request)
+
                                     override fun onPageStarted(
                                         view: WebView,
                                         url: String?,
@@ -582,6 +591,11 @@ fun LoginScreen(
                                                 settings.configureForLogin(view.settings.userAgentString)
                                                 webViewClient =
                                                     object : WebViewClient() {
+                                                        override fun shouldInterceptRequest(
+                                                            view: WebView,
+                                                            request: WebResourceRequest,
+                                                        ): WebResourceResponse? = request.blockedMediaResponseOrNull() ?: super.shouldInterceptRequest(view, request)
+
                                                         override fun onPageStarted(
                                                             popupView: WebView,
                                                             url: String?,

@@ -8,6 +8,7 @@ import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -44,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.openExternalLoginUrl
+import com.metrolist.android.ui.utils.blockImagesAndMedia
+import com.metrolist.android.ui.utils.blockedMediaResponseOrNull
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.retry
@@ -139,6 +142,11 @@ internal fun <Credentials> ProviderLoginShell(
                             }
                             webViewClient =
                                 object : WebViewClient() {
+                                    override fun shouldInterceptRequest(
+                                        view: WebView,
+                                        request: WebResourceRequest,
+                                    ): WebResourceResponse? = request.blockedMediaResponseOrNull() ?: super.shouldInterceptRequest(view, request)
+
                                     override fun onPageStarted(
                                         view: WebView,
                                         url: String?,
@@ -192,6 +200,7 @@ internal fun <Credentials> ProviderLoginShell(
                                 allowFileAccess = false
                                 allowContentAccess = false
                                 cacheMode = WebSettings.LOAD_DEFAULT
+                                blockImagesAndMedia()
                                 userAgentString = WebSettings.getDefaultUserAgent(webViewContext)
                             }
                             webChromeClient = WebChromeClient()
