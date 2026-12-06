@@ -405,7 +405,7 @@
   <string name="settings_open_supported_links_title">פתיחת קישורים נתמכים</string>
   <string name="settings_updates_title">עדכונים</string>
   <string name="settings_updates_available_description">קיים עדכון חדש ל-Metrolist</string>
-  <string name="settings_about_title">אודות Metrolist</string>
+  <string name="settings_about_title">אודות K-tune</string>
   <string name="devtools_render_backend">מנוע רינדור</string>
   <string name="devtools_render_backend_description">השינויים ייכנסו לתוקף לאחר הפעלה מחדש. עקיפות של ממשק הרינדור באמצעות משתני סביבה ו-JVM מקבלות עדיפות. ייתכן ש-Skiko יעבור למנוע אחר אם אתחול המנוע שנבחר ייכשל.</string>
   <string name="devtools_render_backend_auto">אוטומטי</string>
@@ -1799,7 +1799,7 @@
   <string name="menu_keyboard_shortcuts">קיצורי מקלדת</string>
   <string name="menu_application_logs">יומני אפליקציה</string>
   <string name="menu_report_issue">דווח על בעיה…</string>
-  <string name="menu_about_metrolist">אודות Metrolist</string>
+  <string name="menu_about_metrolist">אודות K-tune</string>
   <string name="menu_song">שיר</string>
   <string name="menu_stop">עצור</string>
   <string name="menu_go_to_current_song">עבור לשיר הנוכחי</string>
@@ -2334,6 +2334,8 @@
   <string name="re_listen">האזנה חוזרת</string>
   <string name="stands_with_palestine">הפרויקט הזה תומך בפלסטין</string>
   <string name="about_play_favorite_song">להשמיע את השיר האהוב עליהם?</string>
+  <string name="about_ktune_developer">פותח ע\"י super-star</string>
+  <string name="about_ktune_mission">הפרויקט הזה תומך בלומדי התורה ושומרי המצוות ע\"פ הוראות השולחן ערוך</string>
   <string name="mini_player_subscribe_artist">הירשם לאמן</string>
   <string name="mini_player_unsubscribe_artist">בטל מנוי לאמן</string>
   <string name="subscribed_to_artist">נרשמת כמנוי ל־%1$s</string>
