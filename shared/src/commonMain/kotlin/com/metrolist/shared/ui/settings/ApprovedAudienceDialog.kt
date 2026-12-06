@@ -24,7 +24,7 @@ import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Asks on first launch which artists to approve (final), then whether to show only music or also video clips.
+ * Asks on first launch which artists to approve, then whether to show only music or also video clips. Both choices are final.
  * Neither dialog can be dismissed without choosing.
  */
 @Composable
@@ -40,7 +40,7 @@ fun ApprovedAudienceDialog() {
         chosen = audience
     }
 
-    // Music only hides video versions of songs and turns off video playback; both stay adjustable in settings.
+    // Music only hides video versions of songs and turns off video playback; neither is exposed in settings afterwards.
     fun chooseVideo(withClips: Boolean) {
         Settings.shared.hideVideoSongs = !withClips
         Settings.shared.musicVideoPlaybackEnabled = withClips
