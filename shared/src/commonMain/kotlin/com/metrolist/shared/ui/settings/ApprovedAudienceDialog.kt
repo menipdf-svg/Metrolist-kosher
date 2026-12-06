@@ -14,16 +14,23 @@ import com.metrolist.shared.generated.resources.approved_audience_both
 import com.metrolist.shared.generated.resources.approved_audience_desc
 import com.metrolist.shared.generated.resources.approved_audience_haredi
 import com.metrolist.shared.generated.resources.approved_audience_title
+import com.metrolist.shared.generated.resources.video_choice_desc
+import com.metrolist.shared.generated.resources.video_choice_music_only
+import com.metrolist.shared.generated.resources.video_choice_title
+import com.metrolist.shared.generated.resources.video_choice_with_clips
 import com.metrolist.shared.settings.ApprovedAudience
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.stringResource
 
-/** Asks once, on first launch, which artists to approve. The choice is final and cannot be dismissed. */
+/**
+ * Asks on first launch which artists to approve (final), then whether to show only music or also video clips.
+ * Neither dialog can be dismissed without choosing.
+ */
 @Composable
 fun ApprovedAudienceDialog() {
     var chosen by remember { mutableStateOf(Settings.shared.approvedAudience) }
-    if (chosen.isNotEmpty()) return
+    var videoChoiceMade by remember { mutableStateOf(Settings.shared.videoClipsChoiceMade) }
 
     fun choose(audience: String) {
         if (Settings.shared.approvedAudience.isEmpty()) {
@@ -33,20 +40,47 @@ fun ApprovedAudienceDialog() {
         chosen = audience
     }
 
-    AlertDialog(
-        onDismissRequest = {},
-        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(Res.string.approved_audience_title)) },
-        text = { Text(stringResource(Res.string.approved_audience_desc)) },
-        confirmButton = {
-            TextButton(onClick = { choose(ApprovedAudience.BOTH) }) {
-                Text(stringResource(Res.string.approved_audience_both))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { choose(ApprovedAudience.HAREDI) }) {
-                Text(stringResource(Res.string.approved_audience_haredi))
-            }
-        },
-    )
+    // Music only hides video versions of songs and turns off video playback; both stay adjustable in settings.
+    fun chooseVideo(withClips: Boolean) {
+        Settings.shared.hideVideoSongs = !withClips
+        Settings.shared.musicVideoPlaybackEnabled = withClips
+        Settings.shared.videoClipsChoiceMade = true
+        videoChoiceMade = true
+    }
+
+    if (chosen.isEmpty()) {
+        AlertDialog(
+            onDismissRequest = {},
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+            title = { Text(stringResource(Res.string.approved_audience_title)) },
+            text = { Text(stringResource(Res.string.approved_audience_desc)) },
+            confirmButton = {
+                TextButton(onClick = { choose(ApprovedAudience.BOTH) }) {
+                    Text(stringResource(Res.string.approved_audience_both))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { choose(ApprovedAudience.HAREDI) }) {
+                    Text(stringResource(Res.string.approved_audience_haredi))
+                }
+            },
+        )
+    } else if (!videoChoiceMade) {
+        AlertDialog(
+            onDismissRequest = {},
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+            title = { Text(stringResource(Res.string.video_choice_title)) },
+            text = { Text(stringResource(Res.string.video_choice_desc)) },
+            confirmButton = {
+                TextButton(onClick = { chooseVideo(withClips = true) }) {
+                    Text(stringResource(Res.string.video_choice_with_clips))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { chooseVideo(withClips = false) }) {
+                    Text(stringResource(Res.string.video_choice_music_only))
+                }
+            },
+        )
+    }
 }
