@@ -92,6 +92,7 @@ import com.metrolist.shared.generated.resources.sign_in_to_youtube_music
 import com.metrolist.shared.generated.resources.switch_youtube_channel
 import com.metrolist.shared.generated.resources.token_login
 import com.metrolist.shared.generated.resources.tv_sign_in_warning
+import com.metrolist.shared.settings.FORK_HEBREW_LANGUAGE_TAG
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AccountPickerList
@@ -104,6 +105,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.logging.YtLogger
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -179,6 +181,13 @@ internal fun loginNavigationAction(
             LoginNavigationAction.BLOCK
         }
     }
+
+// Google reads the page language from the default locale, and the fork's Hebrew catalog uses the tag "ary",
+// which Google treats as Arabic. Map it to Google's Hebrew code and keep every other language as selected.
+private fun googleInterfaceLanguage(): String {
+    val locale = Locale.getDefault()
+    return if (locale.language == FORK_HEBREW_LANGUAGE_TAG) "iw" else locale.toLanguageTag()
+}
 
 @SuppressLint("SetJavaScriptEnabled")
 private fun WebSettings.configureForLogin(userAgent: String) {
@@ -644,7 +653,8 @@ fun LoginScreen(
                                 if (isSwitchingChannel) {
                                     "https://music.youtube.com"
                                 } else {
-                                    "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
+                                    "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com" +
+                                        "&hl=${googleInterfaceLanguage()}"
                                 },
                             )
                         }
