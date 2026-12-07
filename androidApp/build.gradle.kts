@@ -264,7 +264,7 @@ android {
         applicationId = "com.ktune.jewish"
         minSdk = 24
         targetSdk = 37
-        versionCode = 155
+        versionCode = 157
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
