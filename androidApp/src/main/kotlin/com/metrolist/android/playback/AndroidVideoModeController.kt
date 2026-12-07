@@ -250,7 +250,7 @@ internal class AndroidVideoModeController(
         if (!wantVideo && _isVideoModeResolving.value && !_isVideoModeActive.value) {
             clearVideoMode(resetViewerPreference = true)
         } else if (wantVideo && !_isVideoModeActive.value) {
-            requestVideoMode(wantVideo = true)
+            if (!_isVideoModeResolving.value) requestVideoMode(wantVideo = true)
         } else if (!wantVideo && _isVideoModeActive.value) {
             requestVideoMode(wantVideo = false)
         } else {
@@ -517,10 +517,12 @@ internal class AndroidVideoModeController(
                         budget = decision.budget
                         if (decision.action == PlaybackRecoveryAction.NONE) throw failure
                         val hints = playbackSong.toAndroidContentHints(wantVideo)
-                        if (decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                            category == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                            category == PlaybackFailureCategory.SABR_PROTOCOL ||
-                            category == PlaybackFailureCategory.SABR_ATTESTATION
+                        if (decision.action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                                decision.action == PlaybackRecoveryAction.RETRY_CLIENT ||
+                                    category == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                                    category == PlaybackFailureCategory.SABR_PROTOCOL ||
+                                    category == PlaybackFailureCategory.SABR_ATTESTATION
+                            )
                         ) {
                             streamResolver.reportPlaybackFailure(
                                 videoId = playbackSong.id,

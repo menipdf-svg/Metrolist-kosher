@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -254,6 +255,7 @@ internal fun FullscreenThumbnailBackground(
     alpha: Float,
     transitionBounds: FullscreenTransitionBounds?,
     isLandscape: Boolean,
+    controlsBesideArtwork: Boolean = false,
     animatedCoverUrl: String? = null,
     animatedCoverHeaders: Map<String, String> = emptyMap(),
     animatedCoverPlaybackResource: PlaybackResource? = null,
@@ -266,6 +268,9 @@ internal fun FullscreenThumbnailBackground(
     canvasKey: Pair<String, String>? = null,
     canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
+    textBounds: Rect? = null,
+    favoriteBounds: Rect? = null,
+    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit = { _, _ -> },
 ) {
     if (isLandscape) {
         LandscapeFullscreenThumbnailBackground(
@@ -274,6 +279,7 @@ internal fun FullscreenThumbnailBackground(
             backgroundColor = backgroundColor,
             gradientColorStops = gradientColorStops,
             alpha = alpha,
+            controlsBesideArtwork = controlsBesideArtwork,
             animatedCoverUrl = animatedCoverUrl,
             animatedCoverHeaders = animatedCoverHeaders,
             animatedCoverPlaybackResource = animatedCoverPlaybackResource,
@@ -377,6 +383,10 @@ internal fun FullscreenThumbnailBackground(
                     url = currentUrl,
                     artwork = artworkBitmap,
                     viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
+                    topInset = with(density) { statusBarFadeHeight.roundToPx() },
+                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
+                    favoriteBounds = favoriteBounds.takeIf { currentUrl == thumbnailUrl },
+                    onContrastChanged = onContrastChanged,
                 )
                 return@PlayerBackgroundArtwork
             }
@@ -517,6 +527,7 @@ private fun LandscapeFullscreenThumbnailBackground(
     backgroundColor: Color,
     gradientColorStops: Array<Pair<Float, Color>>,
     alpha: Float,
+    controlsBesideArtwork: Boolean,
     animatedCoverUrl: String? = null,
     animatedCoverHeaders: Map<String, String> = emptyMap(),
     animatedCoverPlaybackResource: PlaybackResource? = null,
@@ -535,6 +546,8 @@ private fun LandscapeFullscreenThumbnailBackground(
         animateFloatAsState(if (canvasReady || coverReady) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     }
     val hasVideo = animatedCoverUrl != null || canvasContent != null
+    // Stacked tablet and queue layouts put the controls over the artwork; phone landscape keeps them in the right pane.
+    val artworkScrimAlpha by animateFloatAsState(if (controlsBesideArtwork) 0f else LANDSCAPE_CONTROLS_SCRIM_ALPHA)
 
     BoxWithConstraints(
         modifier =
@@ -762,9 +775,31 @@ private fun LandscapeFullscreenThumbnailBackground(
                 }
             }
         }
-        Box(Modifier.fillMaxSize().background(backdropScrim.copy(alpha = 0.6f)))
+        Box(Modifier.fillMaxSize().landscapeControlsScrim(backdropScrim, { artworkScrimAlpha }, LANDSCAPE_CONTROLS_SCRIM_ALPHA))
     }
 }
+
+/** Darkens the half of a landscape player that holds the controls, leaving [artworkAlpha] over the artwork half. */
+internal fun Modifier.landscapeControlsScrim(
+    color: Color,
+    artworkAlpha: () -> Float,
+    controlsAlpha: Float,
+): Modifier =
+    drawBehind {
+        val artwork = color.copy(alpha = artworkAlpha())
+        val controls = color.copy(alpha = controlsAlpha)
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        drawRect(
+            Brush.horizontalGradient(
+                0f to artwork,
+                0.4f to artwork,
+                0.5f to controls,
+                1f to controls,
+                startX = if (rtl) size.width else 0f,
+                endX = if (rtl) 0f else size.width,
+            ),
+        )
+    }
 
 @Composable
 private fun rememberFullscreenArtworkBitmap(
@@ -773,7 +808,7 @@ private fun rememberFullscreenArtworkBitmap(
 ): ImageBitmap? {
     LocalPlayerTrackArtwork.current?.takeIf { it.url == thumbnailUrl }?.let { return it.bitmap }
     val context = LocalPlatformContext.current
-    var artwork by remember { mutableStateOf<ImageBitmap?>(null) }
+    var artwork by remember(thumbnailUrl) { mutableStateOf<ImageBitmap?>(null) }
 
     val request =
         remember(context, thumbnailUrl, targetSize) {
@@ -930,6 +965,7 @@ internal const val FULLSCREEN_MIN_FADE_SPAN_FRACTION = 0.18f
 internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
+private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 internal val PlayerArtworkCornerRadius = 12.dp
 private val FullscreenBackdropBlurRadius = 48.dp
 private val FullscreenBottomBlurRadius = 24.dp

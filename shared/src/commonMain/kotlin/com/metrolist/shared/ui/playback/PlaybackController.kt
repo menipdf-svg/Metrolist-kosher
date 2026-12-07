@@ -66,6 +66,7 @@ data class PlaybackUiState(
 
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
+    val presentationState: Flow<PlaybackUiState> get() = state
     val playbackVolume: StateFlow<Float>? get() = null
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)

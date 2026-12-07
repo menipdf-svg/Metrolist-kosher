@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -46,11 +48,14 @@ import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun ActiveLyricsLine(
     modifier: Modifier = Modifier,
     inMiniplayer: Boolean = false,
+    overArtwork: Boolean = false,
 ) {
     val showLyricsOnPlayer = Settings.shared.showLyricsOnPlayer || PlayerState.isSubtitleActive
     val lyricsDrawerOpen = !inMiniplayer && UiState.showLyricsDrawer
@@ -71,7 +76,14 @@ fun ActiveLyricsLine(
     val lyrics = LyricsState.currentLyricsEntries
     if (!showLyricsOnPlayer || !LyricsUtils.hasPlaybackTiming(lyrics)) return
 
-    val castState by PlayerState.castManager.state.collectAsState()
+    val castFlags =
+        remember {
+            PlayerState.castManager.state
+                .map { it.isConnected to it.isBuffering }
+                .distinctUntilChanged()
+        }
+    val castState = PlayerState.castManager.state.value
+    val castStatus by castFlags.collectAsState(castState.isConnected to castState.isBuffering)
     val isPlaying = PlayerState.isPlaying
     val timingOffsetMs = LyricsState.currentLyricsOffsetMs
     val playbackSpeed =
@@ -88,8 +100,8 @@ fun ActiveLyricsLine(
             isPlaying = isPlaying,
             songId = PlayerState.currentTrack?.id,
             timingOffsetMs = timingOffsetMs,
-            isCasting = castState.isConnected,
-            isBuffering = castState.isBuffering,
+            isCasting = castStatus.first,
+            isBuffering = castStatus.second,
             enabled = inMiniplayer || !UiState.videoFullscreenObscuresPlayer,
         )
     val currentLineIndex by remember(lyrics, lyricsPositionState) {
@@ -166,17 +178,29 @@ fun ActiveLyricsLine(
         modifier = modifier,
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier =
+                if (overArtwork) {
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                        .padding(top = 48.dp, bottom = 16.dp)
+                } else {
+                    Modifier.fillMaxWidth()
+                },
             contentAlignment = Alignment.Center,
         ) {
             val style =
-                (if (inMiniplayer) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium).copy(
+                when {
+                    inMiniplayer -> MaterialTheme.typography.titleLarge
+                    overArtwork -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.titleMedium
+                }.copy(
                     fontWeight = FontWeight.Bold,
                     textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
                 )
             val reservedLineHeight = with(LocalDensity.current) { style.lineHeight.toDp() * 2 }
             Surface(
-                color = if (inMiniplayer) Color.Transparent else Color.Black.copy(alpha = 0.3f),
+                color = if (inMiniplayer || overArtwork) Color.Transparent else Color.Black.copy(alpha = 0.3f),
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.padding(horizontal = 24.dp),
             ) {
@@ -203,8 +227,8 @@ fun ActiveLyricsLine(
                                     playbackSpeed = playbackSpeed,
                                     isPlaying = isPlaying,
                                     songId = PlayerState.currentTrack?.id,
-                                    isCasting = castState.isConnected,
-                                    isBuffering = castState.isBuffering,
+                                    isCasting = castStatus.first,
+                                    isBuffering = castStatus.second,
                                 )
                             val effectiveOffsetMs =
                                 LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, Settings.shared.globalLyricsOffsetMs)
