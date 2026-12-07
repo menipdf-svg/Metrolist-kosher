@@ -5468,6 +5468,8 @@
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart app</string>
+    <!-- Translators: Title of the home mood chip that K-tune hides; must match the chip title YouTube Music shows in your language. -->
+    <string name="home_hidden_chip_romance">Romance</string>
     <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Metrolist again.</string>
     <string name="crash_imminent_title" translatable="false">Metrolist is about to crash</string>
     <string name="crash_imminent_message" translatable="false">What would you like to do?</string>

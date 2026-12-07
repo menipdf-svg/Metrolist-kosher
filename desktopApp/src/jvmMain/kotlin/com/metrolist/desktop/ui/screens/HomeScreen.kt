@@ -42,6 +42,7 @@ import com.metrolist.desktop.ui.components.PodcastContextMenu
 import com.metrolist.desktop.ui.components.RetryableError
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.home_hidden_chip_romance
 import com.metrolist.shared.generated.resources.home_unavailable
 import com.metrolist.shared.generated.resources.pin_to_speed_dial
 import com.metrolist.shared.generated.resources.refetch
@@ -58,6 +59,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.withoutTitle
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -158,9 +160,10 @@ fun HomeScreen() {
                 if (uiState.chips.isNotEmpty()) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
+                        val chips = uiState.chips.withoutTitle(stringResource(Res.string.home_hidden_chip_romance))
                         DesktopHorizontalScrollControls(scrollState) {
                             ChipShelf(
-                                options = uiState.chips,
+                                options = chips,
                                 selectedOption = uiState.selectedChip,
                                 onSelectionChange = HomeState::toggleChip,
                                 label = { it.title },

@@ -338,6 +338,9 @@ fun String?.isPodcastBrowseId(): Boolean =
 val Chip.isPodcastChip: Boolean
     get() = browseId.isPodcastBrowseId()
 
+/** Drops chips whose YouTube-provided title matches [title]; chip titles arrive in the content language. */
+fun List<Chip>.withoutTitle(title: String): List<Chip> = filterNot { it.title.trim().equals(title, ignoreCase = true) }
+
 fun List<Chip>.filterPodcastChips(hidePodcasts: Boolean): List<Chip> = if (hidePodcasts) filterNot { it.isPodcastChip } else this
 
 @Serializable

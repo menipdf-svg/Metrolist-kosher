@@ -138,6 +138,7 @@ import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.export_logs
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
+import com.metrolist.shared.generated.resources.home_hidden_chip_romance
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.library
@@ -172,6 +173,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.withoutTitle
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
@@ -1121,8 +1123,9 @@ fun MobileApp(
                                                     }
                                                     if (homeState.chips.isNotEmpty()) {
                                                         item(key = "home_chips") {
+                                                            val chips = homeState.chips.withoutTitle(stringResource(Res.string.home_hidden_chip_romance))
                                                             ChipShelf(
-                                                                options = homeState.chips,
+                                                                options = chips,
                                                                 selectedOption = homeState.selectedChip,
                                                                 onSelectionChange = homeViewModel::toggleChip,
                                                                 label = { it.title },
