@@ -72,7 +72,9 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about_ktune_developer
+import com.metrolist.shared.generated.resources.about_ktune_license
 import com.metrolist.shared.generated.resources.about_ktune_mission
+import com.metrolist.shared.generated.resources.about_ktune_view_license
 import com.metrolist.shared.generated.resources.about_star_on_github
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
