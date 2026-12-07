@@ -175,14 +175,6 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                     description = stringResource(Res.string.blocked_songs_desc),
                 )
             }
-            if (SettingsPageId.APPROVED_ARTISTS in host.availablePages) {
-                navigation(
-                    id = "approvedArtists",
-                    title = stringResource(Res.string.approved_artists),
-                    destination = SettingsPageId.APPROVED_ARTISTS,
-                    description = stringResource(Res.string.approved_artists_desc),
-                )
-            }
             if (SettingsPageId.BLOCKED_ARTISTS in host.availablePages) {
                 navigation(
                     id = "blockedArtists",

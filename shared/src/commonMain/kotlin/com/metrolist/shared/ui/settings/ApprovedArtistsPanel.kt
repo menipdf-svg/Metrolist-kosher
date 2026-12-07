@@ -65,7 +65,7 @@ internal fun ApprovedArtistsPanel(
     val settings = Settings.shared
     val scope = rememberCoroutineScope()
     val version by BlockedContent.version.collectAsState()
-    val approved = remember(version) { BlockedContent.approvedArtists() }
+    val approved = remember(version) { BlockedContent.approvedArtists().sortedBy { it.name.lowercase() } }
     val audience = settings.approvedAudience
     val queryState = remember { TextFieldState() }
     var results by remember { mutableStateOf<List<ArtistItem>>(emptyList()) }
@@ -150,6 +150,18 @@ internal fun ApprovedArtistsPanel(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (ApprovedArtistsRemote.builtInUrl.isNotBlank()) {
+            TextButton(onClick = ::refreshSource, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.approved_artists_source_refresh))
+            }
+            sourceMessage?.let { message ->
+                Text(
+                    text = message.count?.let { stringResource(message.text, it) } ?: stringResource(message.text),
+                    color = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
 
         if (!fromSource) {
@@ -238,18 +250,7 @@ internal fun ApprovedArtistsPanel(
                 ) { Text(stringResource(Res.string.approved_artists_resolve_copy)) }
             }
         }
-        if (ApprovedArtistsRemote.builtInUrl.isNotBlank()) {
-            TextButton(onClick = ::refreshSource, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.approved_artists_source_refresh))
-            }
-            sourceMessage?.let { message ->
-                Text(
-                    text = message.count?.let { stringResource(message.text, it) } ?: stringResource(message.text),
-                    color = if (message.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            return@Column
-        }
+        if (ApprovedArtistsRemote.builtInUrl.isNotBlank()) return@Column
         Text(stringResource(Res.string.approved_artists_source_title), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(Res.string.approved_artists_source_desc),

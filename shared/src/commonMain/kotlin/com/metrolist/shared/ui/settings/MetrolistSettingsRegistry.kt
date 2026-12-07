@@ -260,7 +260,12 @@ fun rememberMetrolistSettingsRegistry(
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(
+        stringResource(Res.string.settings_privacy_security),
+        *listOf(SettingsPageId.APPROVED_ARTISTS, SettingsPageId.PRIVACY)
+            .filter { it in host.availablePages || it == SettingsPageId.PRIVACY }
+            .toTypedArray(),
+    )
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
         *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)
