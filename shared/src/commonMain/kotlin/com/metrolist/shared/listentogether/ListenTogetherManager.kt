@@ -387,8 +387,7 @@ class ListenTogetherManager(
     }
 
     fun setEnabled(enabled: Boolean) {
-        Settings.shared.listenTogetherEnabled = enabled
-        if (!enabled) disconnectIntegration()
+        disconnectIntegration()
     }
 
     private fun disconnectIntegration() {
