@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,6 +90,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private const val KTUNE_REPOSITORY_URL = "https://github.com/super-atar/k-tune"
+
+// The license text sits in the repository, so the notice below can point to it.
+private const val KTUNE_LICENSE_URL = "$KTUNE_REPOSITORY_URL/blob/main/LICENSE"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -204,6 +208,18 @@ fun AboutScreen(
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
+
+            // GPL-3.0 legal notice: copyright, no warranty, the license name and a way to read it.
+            Text(
+                text = stringResource(Res.string.about_ktune_license),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            )
+            TextButton(onClick = { runCatching { uriHandler.openUri(KTUNE_LICENSE_URL) } }) {
+                Text(stringResource(Res.string.about_ktune_view_license))
+            }
         }
     }
 }

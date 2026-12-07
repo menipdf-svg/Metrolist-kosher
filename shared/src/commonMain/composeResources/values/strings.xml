@@ -5205,6 +5205,8 @@
     <string name="about_ktune_developer">Developed by super-star</string>
     <string name="about_ktune_mission">This project supports Torah learners and mitzvah observers according to the Shulchan Aruch</string>
     <string name="about_star_on_github">⭐ Star K-tune on GitHub</string>
+  <string name="about_ktune_license">K-tune is free software licensed under the GNU GPL-3.0 and is based on Metrolist. Copyright belongs to the original authors and contributors. It comes with no warranty.</string>
+  <string name="about_ktune_view_license">View license</string>
     <!-- Translators: Label for about mini player follow artist in the mini player. -->
     <string name="mini_player_subscribe_artist">Subscribe to artist</string>
     <!-- Translators: Content description for the artist subscription button in the mini player. -->
