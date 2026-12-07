@@ -84,6 +84,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
@@ -360,8 +361,13 @@ private fun SpeedDialPageIndicator(pagerState: PagerState) {
             val dot = size.height
             val pitch = dot * 2
             val radius = CornerRadius(dot / 2)
+            // The pager runs right to left in RTL, so the dots are mirrored to match its direction.
+            fun startX(
+                left: Float,
+                width: Float,
+            ) = if (layoutDirection == LayoutDirection.Rtl) size.width - left - width else left
             repeat(pageCount) {
-                drawRoundRect(inactiveColor, Offset(it * pitch, 0f), Size(dot, dot), radius)
+                drawRoundRect(inactiveColor, Offset(startX(it * pitch, dot), 0f), Size(dot, dot), radius)
             }
             val position =
                 (pagerState.currentPage + pagerState.currentPageOffsetFraction)
@@ -371,7 +377,7 @@ private fun SpeedDialPageIndicator(pagerState: PagerState) {
             // Worm: the leading edge reaches the next dot first, then the trailing edge catches up.
             val left = (page + (fraction * 2 - 1).coerceAtLeast(0f)) * pitch
             val right = (page + (fraction * 2).coerceAtMost(1f)) * pitch + dot
-            drawRoundRect(activeColor, Offset(left, 0f), Size(right - left, dot), radius)
+            drawRoundRect(activeColor, Offset(startX(left, right - left), 0f), Size(right - left, dot), radius)
         }
     }
 }
