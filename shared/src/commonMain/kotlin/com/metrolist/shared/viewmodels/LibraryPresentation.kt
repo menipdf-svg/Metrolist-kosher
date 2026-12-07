@@ -1,5 +1,6 @@
 package com.metrolist.shared.viewmodels
 
+import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.YTItem
@@ -39,7 +40,10 @@ class LibraryPresentation(
             withContext(dispatcher) {
                 val blockedContent = BlockedContent.snapshot()
                 prepareLibraryItems(
-                    BlockedContent.filterItems(input.items, blockedContent),
+                    // Followed artists come from the account, so they are checked against the approved list too.
+                    BlockedContent
+                        .filterItems(input.items, blockedContent)
+                        .filterNot { it is ArtistItem && blockedContent.isHiddenFromHome(it) },
                     input.filter,
                     input.hiddenItemKeys,
                     input.sortType,
