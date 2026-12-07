@@ -261,7 +261,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ktune.jewish"
+        applicationId = "com.test.build"
         minSdk = 24
         targetSdk = 37
         versionCode = 156
