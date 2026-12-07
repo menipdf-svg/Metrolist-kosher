@@ -35,7 +35,7 @@ K-tune הוא נגן מוזיקה ל-YouTube Music, שנבנה לציבור שו
 
 ## רישיון והכרה
 
-K-tune הוא פורק של [Metrolist](https://github.com/MetrolistGroup/Metrolist) ומופץ ברישיון GPL-3.0. ראו את קובץ [LICENSE](LICENSE). תודה לצוות Metrolist ולכל התורמים לפרויקט המקורי.
+K-tune הוא פורק של [Metrolist](https://github.com/MetrolistGroup/Metrolist) ומופץ ברישיון GPL-3.0. ראו את קובץ [LICENSE](LICENSE).
 
 הפרויקט נתמך על ידי לומדי תורה ושומרי המצוות על פי הוראות השולחן ערוך. פותח על ידי super-star.
 
