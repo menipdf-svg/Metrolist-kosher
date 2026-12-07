@@ -64,7 +64,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
-import com.metrolist.android.ui.isTrustedLoginUrl
 import com.metrolist.android.ui.utils.blockImagesAndMedia
 import com.metrolist.android.ui.utils.blockedMediaResponseOrNull
 import com.metrolist.android.utils.startActivitySafely
