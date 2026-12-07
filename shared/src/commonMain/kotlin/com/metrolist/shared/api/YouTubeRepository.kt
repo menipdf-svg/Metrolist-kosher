@@ -824,6 +824,8 @@ class YouTubeRepository(
             ?.let(BlockedContent::filterArtistPage) ?: ArtistPageResult(emptyMap())
 
     suspend fun getArtist(channelId: String): ArtistPageResult {
+        // Artist pages of unapproved artists are never loaded, whatever screen or link led here.
+        if (BlockedContent.snapshot().isHeadedByUnapprovedArtist(channelId)) return ArtistPageResult(emptyMap())
         if (!PlaybackNetworkStateStore.current.connected) return offlineArtist(channelId)
         var failureStage = "artist_browse"
         var httpStatus: Int? = null
