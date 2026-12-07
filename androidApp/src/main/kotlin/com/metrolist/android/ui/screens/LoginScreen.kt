@@ -522,6 +522,8 @@ fun LoginScreen(
                                 post { requestFocus(View.FOCUS_DOWN) }
                             }
                             webViewRef = this
+                            // Login pages never download files.
+                            setDownloadListener { _, _, _, _, _ -> }
                             webViewClient =
                                 object : WebViewClient() {
                                     override fun shouldInterceptRequest(
@@ -601,6 +603,8 @@ fun LoginScreen(
                                         val popup =
                                             WebView(view.context).apply {
                                                 settings.configureForLogin(view.settings.userAgentString)
+                                                // Login pages never download files.
+                                                setDownloadListener { _, _, _, _, _ -> }
                                                 webViewClient =
                                                     object : WebViewClient() {
                                                         override fun shouldInterceptRequest(

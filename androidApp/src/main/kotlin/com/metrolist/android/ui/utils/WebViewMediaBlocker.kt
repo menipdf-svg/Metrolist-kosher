@@ -54,9 +54,10 @@ fun WebResourceRequest.blockedMediaResponseOrNull(): WebResourceResponse? {
             ?.substringAfterLast('.', "")
             ?.lowercase()
             .orEmpty()
+    // A direct navigation to a media file is blocked too, so a login page cannot open a video or image as the page.
     val isMedia =
-        !isForMainFrame &&
-            (accept.startsWith("image/") || accept.startsWith("video/") || accept.startsWith("audio/") || extension in blockedExtensions)
+        (!isForMainFrame && (accept.startsWith("image/") || accept.startsWith("video/") || accept.startsWith("audio/"))) ||
+            extension in blockedExtensions
     if (!isMedia) return null
     return WebResourceResponse("text/plain", "utf-8", 404, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 }

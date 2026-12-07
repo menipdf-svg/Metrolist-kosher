@@ -138,6 +138,8 @@ fun SpotifyLoginScreen(
                                 setAcceptCookie(true)
                                 setAcceptThirdPartyCookies(this@webView, true)
                             }
+                            // Login pages never download files.
+                            setDownloadListener { _, _, _, _, _ -> }
                             webViewClient =
                                 object : WebViewClient() {
                                     override fun onPageStarted(
