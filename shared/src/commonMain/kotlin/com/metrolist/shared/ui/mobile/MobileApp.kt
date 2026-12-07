@@ -198,7 +198,6 @@ import com.metrolist.shared.ui.components.AccountPopupDialog
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
-import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.MiniPlayer
@@ -1117,17 +1116,6 @@ fun MobileApp(
                                                                     shapes = ButtonDefaults.shapes(),
                                                                 ) { Text(text.tryAgain) }
                                                             }
-                                                        }
-                                                    }
-                                                    if (homeState.chips.isNotEmpty()) {
-                                                        item(key = "home_chips") {
-                                                            ChipShelf(
-                                                                options = homeState.chips,
-                                                                selectedOption = homeState.selectedChip,
-                                                                onSelectionChange = homeViewModel::toggleChip,
-                                                                label = { it.title },
-                                                                modifier = Modifier.padding(top = MdSpacing.xs + MdSpacing.xxs),
-                                                            )
                                                         }
                                                     }
                                                 },

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -58,8 +57,6 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
-import com.metrolist.shared.ui.components.ChipShelf
-import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -155,20 +152,6 @@ fun HomeScreen() {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),
             header = { horizontalShelves ->
-                if (uiState.chips.isNotEmpty()) {
-                    item(key = "chips") {
-                        val scrollState = rememberScrollState()
-                        DesktopHorizontalScrollControls(scrollState) {
-                            ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = uiState.selectedChip,
-                                onSelectionChange = HomeState::toggleChip,
-                                label = { it.title },
-                                scrollState = scrollState,
-                            )
-                        }
-                    }
-                }
                 if (uiState.isContentLoading) {
                     item(key = "home_loading") {
                         HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
