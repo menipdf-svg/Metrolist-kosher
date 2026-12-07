@@ -93,7 +93,8 @@ object ApprovedArtistsRemote {
             BlockedContent.contentFiltersChanged()
             refreshBlockedSongs()
             refreshDatiArtists()
-            Result.success(artists.size)
+            // Report the artists actually in force, so the Haredi and Dati choice shows both lists in the count.
+            Result.success(BlockedContent.approvedArtists().size)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
