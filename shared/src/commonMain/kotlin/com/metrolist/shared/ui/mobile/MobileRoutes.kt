@@ -32,7 +32,6 @@ internal sealed interface MobileRoute {
 
     data object Statistics : MobileRoute
 
-
     data object Integrations : MobileRoute
 
     data class ListenTogether(
