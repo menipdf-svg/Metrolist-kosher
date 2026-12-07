@@ -139,7 +139,7 @@ fun AboutScreen(
         topBar = {
             if (onNavigateBack != null) {
                 CollapsingTopAppBar(
-                    title = text.title,
+                    title = stringResource(Res.string.settings_about_title),
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
