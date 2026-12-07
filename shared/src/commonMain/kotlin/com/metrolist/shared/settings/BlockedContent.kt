@@ -88,7 +88,6 @@ object BlockedContent {
                 emptyList()
             }.filterNot { it.id in hiddenDatiIds }
         val approvedArtistIds = approvedArtists.map { it.id }.toSet()
-        val approvedArtistNames = approvedArtists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
     }
 
     private val cacheLock = SynchronizedObject()
@@ -361,7 +360,6 @@ object BlockedContent {
             artistNames = lists.artistNames,
             approvedOnly = approvedOnlyEnforced,
             approvedArtistIds = lists.approvedArtistIds,
-            approvedArtistNames = lists.approvedArtistNames,
             explicitOnly = Settings.shared.explicitOnly,
             hideExplicit = Settings.shared.hideExplicit,
             hideVideoSongs = Settings.shared.hideVideoSongs,
@@ -381,7 +379,6 @@ data class SongBlockSnapshot internal constructor(
     private val artistNames: Set<String>,
     private val approvedOnly: Boolean,
     private val approvedArtistIds: Set<String>,
-    private val approvedArtistNames: Set<String>,
     private val explicitOnly: Boolean,
     private val hideExplicit: Boolean,
     private val hideVideoSongs: Boolean,
@@ -398,7 +395,7 @@ data class SongBlockSnapshot internal constructor(
     // "Similar to <artist>" shelves carry the artist's name and photo in their header even when the items are approved.
     internal fun isHeadedByUnapprovedArtist(headerBrowseId: String?): Boolean =
         approvedOnly && headerBrowseId != null && artistChannelId.matches(headerBrowseId) &&
-            !ArtistTiny(headerBrowseId, "").isBlockedBy(approvedArtistIds, approvedArtistNames)
+            headerBrowseId !in approvedArtistIds
 
     internal fun isHiddenFromSearch(item: YTItem): Boolean =
         when (item) {
@@ -412,13 +409,14 @@ data class SongBlockSnapshot internal constructor(
         approvedOnly &&
             when (item) {
                 is SongItem, is AlbumItem -> false
-                is ArtistItem -> !ArtistTiny(item.id, item.title).isBlockedBy(approvedArtistIds, approvedArtistNames)
+                is ArtistItem -> item.id !in approvedArtistIds
                 else -> true
             }
 
     // With approved-only mode on, content is allowed only when at least one of its artists is approved.
+    // Approval is matched by channel id only: a name can belong to a different, unapproved artist.
     internal fun isOutsideApprovedArtists(artists: List<ArtistTiny>): Boolean =
-        approvedOnly && artists.none { it.isBlockedBy(approvedArtistIds, approvedArtistNames) }
+        approvedOnly && artists.none { artist -> artist.id?.takeIf(String::isNotBlank)?.let { it in approvedArtistIds } == true }
 
     fun isBlocked(song: SongItem): Boolean {
         if (song.isUnavailable) return false
