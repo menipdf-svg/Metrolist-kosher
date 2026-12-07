@@ -58,7 +58,7 @@ jobs:
           done
           if [ -z "$chosen" ] && [ "${#apks[@]}" -eq 1 ]; then chosen="${apks[0]}"; fi
           if [ -z "$chosen" ]; then echo "Cannot pick one APK from: ${apks[*]}" >&2; exit 1; fi
-          cp "$chosen" release/ytkosher.apk
+          cp "$chosen" release/k-tune.apk
           for arch in arm64 x64; do
             if [ "$arch" = arm64 ]; then run="$MAC_ARM64_RUN"; else run="$MAC_X64_RUN"; fi
             if [ -n "$run" ]; then
