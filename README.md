@@ -27,7 +27,7 @@ K-tune הוא נגן מוזיקה ל-YouTube Music, שנבנה לציבור שו
 
 ## רשימת הזמרים המאושרים
 
-הרשימה מתנהלת בריפו נפרד: [List-of-Approved-Singers](https://github.com/menipdf-svg/List-of-Approved-Singers).
+הרשימה מתנהלת בריפו נפרד: [List-of-Approved-Singers](https://github.com/super-atar/List-of-Approved-Singers).
 
 ## פיתוח
 

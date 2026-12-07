@@ -145,7 +145,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 
 ### ארכיטקטורה שחשוב להכיר
 - **סינון מאושרים**: `shared/.../settings/BlockedContent.kt` (snapshot; `isOutsideApprovedArtists`, `filterHomeItems`, `filterAlbumPage`, `filterSongs`). עובד לפי מזהה ערוץ כשקיים, אחרת לפי שם.
-- **רשימות מרוחקות** בריפו `menipdf-svg/List-of-Approved-Singers`: `approved-artists.txt` (הרשימה המלאה), `approved-artists-dati.txt` (111 מזהים של דתיים), `blocked-songs.txt` (שירים חסומים). נטענות מחדש כל 10 דקות דרך `ApprovedArtistsRemote`.
+- **רשימות מרוחקות** בריפו `super-atar/List-of-Approved-Singers`: `approved-artists.txt` (הרשימה המלאה), `approved-artists-dati.txt` (111 מזהים של דתיים), `blocked-songs.txt` (שירים חסומים). נטענות מחדש כל 10 דקות דרך `ApprovedArtistsRemote`.
 - **קהל (חרדים/דתיים)**: הגדרה `approvedAudience` (`HAREDI` / `BOTH`). ריק = כמו חרדים בלבד. הבחירה חד-פעמית וסופית, בלוח "זמרים מאושרים" בהגדרות (`ApprovedArtistsPanel`). קובץ הדתיים מופחת מהמאושרים אלא אם נבחר BOTH. APK ישן מתעלם מהקובץ.
 - **דף הבית**: `HomeViewModel`, `HomeShelfBuilder`, `HomeContent` (`HomeGallery`). שורות שהוספנו: "שירים חדשים" (`ApprovedNewSongs`) ו"בשבילך" (`ApprovedForYou`), רק במצב "רק מאושרים".
 - **עברית**: קטלוג ייעודי לפורק `values-b+ary/strings.xml` (תג `ary`, "עברית מתוקן"), מותאם למונחי YouTube Music (69 מונחים נבחרים).
