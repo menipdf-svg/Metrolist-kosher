@@ -14,7 +14,7 @@ internal fun playbackTargetBufferBytes(hasVideo: Boolean): Int =
     if (hasVideo) {
         DefaultLoadControl.DEFAULT_VIDEO_BUFFER_SIZE_FOR_LOCAL_PLAYBACK + DefaultLoadControl.DEFAULT_AUDIO_BUFFER_SIZE
     } else {
-        2 * 1024 * 1024
+        8 * 1024 * 1024
     }
 
 internal fun createPlaybackLoadControl(bufferForPlaybackMs: Int = 2_000): DefaultLoadControl = PlaybackLoadControl(bufferForPlaybackMs)
