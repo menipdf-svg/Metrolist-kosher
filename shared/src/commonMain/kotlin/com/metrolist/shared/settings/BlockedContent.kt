@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** Which approved artists are shown: Haredi artists only, or Haredi and Dati artists. The choice is made once. */
+/** Which approved artists are shown: Haredi artists only, or Haredi and Dati artists. The choice is made once. Until it is made, only Haredi artists count. */
 object ApprovedAudience {
     const val HAREDI = "HAREDI"
     const val BOTH = "BOTH"
@@ -53,7 +53,7 @@ object BlockedContent {
         val artistIds: String,
         val approvedArtists: String,
         val remoteSongIds: String,
-        val remoteDatiArtistIds: String,
+        val remoteDatiArtistsJson: String,
         val audience: String,
     )
 
@@ -78,15 +78,18 @@ object BlockedContent {
         val songs = storedSongs + (localSongIds - storedSongs.mapTo(mutableSetOf()) { it.id }).map { BlockedSong(it, it) }
         val artists = storedArtists + (artistIds - storedArtists.mapTo(mutableSetOf()) { it.id }).map { BlockedArtist(it, it) }
         val artistNames = artists.map { it.name.normalizedArtistName() }.filter(String::isNotBlank).toSet()
-        // Until a choice is made, and for the Haredi-only choice, artists marked as Dati stay unapproved.
-        private val hiddenDatiIds =
-            if (sources.audience == ApprovedAudience.BOTH) emptySet() else csvSet(sources.remoteDatiArtistIds)
-        val approvedArtists =
+        // The main file lists Haredi artists. Dati artists come from a second file and count only for the "both" choice.
+        private fun decodeArtists(value: String): List<ApprovedArtist> =
             try {
-                json.decodeFromString<List<ApprovedArtist>>(sources.approvedArtists)
+                json.decodeFromString<List<ApprovedArtist>>(value)
             } catch (_: Exception) {
                 emptyList()
-            }.filterNot { it.id in hiddenDatiIds }
+            }
+        val approvedArtists =
+            (
+                decodeArtists(sources.approvedArtists) +
+                    if (sources.audience == ApprovedAudience.BOTH) decodeArtists(sources.remoteDatiArtistsJson) else emptyList()
+            ).distinctBy { it.id }
         val approvedArtistIds = approvedArtists.map { it.id }.toSet()
     }
 
@@ -104,7 +107,7 @@ object BlockedContent {
                 settings.blockedArtistIds,
                 settings.approvedArtistsJson,
                 settings.remoteBlockedSongIds,
-                settings.remoteDatiArtistIds,
+                settings.remoteDatiArtistsJson,
                 settings.approvedAudience,
             )
         return synchronized(cacheLock) {

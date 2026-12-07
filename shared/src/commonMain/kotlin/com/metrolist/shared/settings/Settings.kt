@@ -869,7 +869,8 @@ class Settings(
     var approvedArtistsSourceToken by preference("")
     var approvedArtistsSourceUpdatedAt by preference(0L)
     var remoteBlockedSongIds by preference("")
-    var remoteDatiArtistIds by preference("")
+    /** Dati artists from the remote Dati file, a JSON list of approved artists. Used only for the Haredi and Dati choice. */
+    var remoteDatiArtistsJson by preference("[]")
 
     /** One of [ApprovedAudience]; empty until the user chooses, and never changed afterwards. */
     var approvedAudience by preference("")
@@ -1437,7 +1438,7 @@ class Settings(
                     "aiSlopBlocklistUpdatedAt",
                     "approvedArtistsSourceUpdatedAt",
                     "remoteBlockedSongIds",
-                    "remoteDatiArtistIds",
+                    "remoteDatiArtistsJson",
                     "approvedAudience",
                     "videoClipsChoiceMade",
                     SpeedDialArtworkRefreshTimesKey,

@@ -14,6 +14,7 @@ import kotlin.time.Clock
 /**
  * Loads the approved artists from a text file in a GitHub repository, using a read-only token so the
  * repository can stay private. The file holds one YouTube channel ID per line, optionally followed by a name.
+ * It lists the Haredi artists; Dati artists live in a second file that is added only when the user chose both.
  * When a source is configured it is the only source: the list cannot be edited inside the app.
  */
 object ApprovedArtistsRemote {
@@ -125,21 +126,21 @@ object ApprovedArtistsRemote {
         }
     }
 
-    /** The Dati artists file sits next to the approved artists file and lists channel IDs. A missing file means none. */
+    /** The Dati artists file sits next to the Haredi file, in the same format and with no artist in both. A missing file means none. */
     private suspend fun refreshDatiArtists() {
         if (builtInUrl.isBlank()) return
         try {
             val response = GlobalYouTube.client.get(builtInUrl.substringBeforeLast('/') + "/" + DATI_ARTISTS_FILE)
-            val ids =
+            val artists =
                 if (response.status.value == 404) {
                     emptyList()
                 } else {
                     check(response.status.isSuccess()) { "Dati artists request failed (${response.status.value})" }
                     val body = response.bodyAsText()
                     check(body.length <= MAX_RESPONSE_CHARACTERS) { "Dati artists file is too large" }
-                    parse(body).map { it.id }
+                    parse(body)
                 }
-            Settings.shared.remoteDatiArtistIds = ids.joinToString(",")
+            Settings.shared.remoteDatiArtistsJson = json.encodeToString(artists)
             BlockedContent.contentFiltersChanged()
         } catch (e: CancellationException) {
             throw e
