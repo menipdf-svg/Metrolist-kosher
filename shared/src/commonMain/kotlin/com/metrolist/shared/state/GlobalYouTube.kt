@@ -6,6 +6,7 @@ import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.models.YouTubeLocale
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.auth.replaceSessionWithStoredDelegation
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.network.createHttpClient
@@ -90,7 +91,7 @@ object GlobalYouTube {
         authUser: String,
         useLoginForBrowse: Boolean,
     ) {
-        innerTube.replaceSession(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse)
+        innerTube.replaceSessionWithStoredDelegation(cookie, visitorData, dataSyncId, authUser, useLoginForBrowse)
         playbackSessionGenerationCounter.incrementAndGet()
     }
 
@@ -141,8 +142,8 @@ object GlobalYouTube {
 
     suspend fun close() {
         currentStreamResolver()?.close()
-        runCatching { KoinPlatform.getKoinOrNull()?.getOrNull<YouTubeCipherService>()?.dispose() }
-        runCatching { KoinPlatform.getKoinOrNull()?.getOrNull<TokenProvider>()?.close() }
+        val _ = runCatching { KoinPlatform.getKoinOrNull()?.getOrNull<YouTubeCipherService>()?.dispose() }
+        val _ = runCatching { KoinPlatform.getKoinOrNull()?.getOrNull<TokenProvider>()?.close() }
         innerTube.close()
         client.close()
     }

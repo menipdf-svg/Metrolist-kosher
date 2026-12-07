@@ -54,7 +54,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -105,7 +104,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SwipeBackLayout
@@ -283,6 +284,9 @@ internal fun SharedSettingsRegistryScreen(
                                     modifier = Modifier.singleLineMarquee(),
                                 )
                             }
+                            if (host.platform == SettingsPlatform.DESKTOP) {
+                                PlaylistImportProgressIndicator()
+                            }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                             }
@@ -342,6 +346,7 @@ internal fun SharedSettingsRegistryScreen(
                             onNavigate = { openPage(it, parentPageId = page.id) },
                             onSettingValueChanged = { settingsRevision++ },
                             onRefresh = host.pageRefresh(page.id),
+                            platform = host.platform,
                         )
                     }
                 }
@@ -389,23 +394,8 @@ private fun CompactSettingsHome(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = {
-                    when {
-                        host.title != null -> {
-                            Text(host.title, fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight)
-                        }
-
-                        host.platform != SettingsPlatform.DESKTOP -> {
-                            Text(
-                                stringResource(Res.string.settings),
-                                fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight,
-                            )
-                        }
-
-                        else -> {}
-                    }
-                },
+            CollapsingTopAppBar(
+                title = host.title ?: stringResource(Res.string.settings).takeUnless { host.platform == SettingsPlatform.DESKTOP },
                 navigationIcon = {
                     if (host.platform != SettingsPlatform.DESKTOP) {
                         IconButton(
@@ -422,6 +412,7 @@ private fun CompactSettingsHome(
                 },
                 actions = {
                     if (host.platform == SettingsPlatform.DESKTOP) {
+                        PlaylistImportProgressIndicator()
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                             Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                         }
@@ -483,6 +474,7 @@ private fun CompactSettingsDetail(
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
     onRefresh: (() -> Unit)? = null,
+    platform: SettingsPlatform? = null,
 ) {
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -491,8 +483,8 @@ private fun CompactSettingsDetail(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(page.title, fontWeight = MaterialTheme.typography.titleLargeEmphasized.fontWeight) },
+            CollapsingTopAppBar(
+                title = page.title,
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -503,6 +495,11 @@ private fun CompactSettingsDetail(
                         shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                    }
+                },
+                actions = {
+                    if (platform == SettingsPlatform.DESKTOP) {
+                        PlaylistImportProgressIndicator()
                     }
                 },
                 colors =

@@ -69,7 +69,6 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.WordTimestamp
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.lyrics.words.FixedMotionDurationScale
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.ui.components.lyrics.words.WordLevelLyrics
 import com.metrolist.shared.ui.components.lyrics.words.isJoiningScript
@@ -78,8 +77,8 @@ import com.metrolist.shared.ui.components.lyrics.words.isSameLyricsText
 import com.metrolist.shared.ui.components.lyrics.words.measureSyllableRomanizationWidth
 import com.metrolist.shared.ui.components.lyrics.words.rememberFormattedMainText
 import com.metrolist.shared.ui.components.lyrics.words.romanizedSyllableText
+import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -197,7 +196,7 @@ private fun LyricsBgReveal(
         val inAlphaMs = (baseDuration.toFloat() * 0.95f).roundToInt().coerceIn(300, 450)
         val outMs = (baseDuration.toFloat() * 0.8f).roundToInt().coerceIn(260, 360)
 
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             if (visible) {
                 val scaleEasing = Easing { f -> spring.value(f * spring.totalMs) }
                 launch {
@@ -334,7 +333,7 @@ fun ActiveLyricsLineContent(
     val secondaryWords = prep.secondaryWords
     val animationStyle = prep.animationStyle
     val isWordAnimationEnabled = prep.isWordAnimationEnabled
-    val color = if (isActive) textColor else textColor.copy(alpha = 0.35f)
+    val color = if (isActive) textColor else textColor.copy(alpha = 0.55f)
     val secondaryText = prep.secondaryText
     val translation = prep.translation
     val displayText = prep.displayText
@@ -433,7 +432,7 @@ fun ActiveLyricsLineContent(
                 lineColor = { color },
                 expressiveAccent = textColor,
                 isBackground = false,
-                focusedAlpha = { 0.35f },
+                focusedAlpha = { 0.55f },
                 alignment = alignment,
                 textMeasurer = textMeasurer,
                 isPlaying = isPlaying,
@@ -487,7 +486,7 @@ fun ActiveLyricsLineContent(
                         lineColor = { secondaryColor },
                         expressiveAccent = textColor,
                         isBackground = false,
-                        focusedAlpha = { 0.35f },
+                        focusedAlpha = { 0.55f },
                         alignment = alignment,
                         textMeasurer = textMeasurer,
                         isPlaying = isPlaying,
@@ -519,7 +518,7 @@ fun ActiveLyricsLineContent(
         if (!mainLineOnly) {
             translation?.let { translation ->
                 val transStyle = prep.translationStyle ?: secondaryStyle
-                val transColor = textColor.copy(alpha = if (isActive) 0.7f else 0.3f)
+                val transColor = textColor.copy(alpha = if (isActive) 0.7f else 0.5f)
                 if (remember(translation) { isJoiningScript(translation) }) {
                     AlphaSafeText(
                         text = translation,
@@ -715,7 +714,7 @@ internal class LineLookState(
         val clock = Animatable(0f)
         segment = Segment(current(), target, alphaMs, scaleMs, clock)
         val total = max(max(alphaMs, scaleMs), LINE_VISIBILITY_MS)
-        withContext(FixedMotionDurationScale) {
+        withLyricsMotion {
             clock.animateTo(total.toFloat(), tween(total, easing = LinearEasing))
         }
     }
@@ -831,8 +830,8 @@ internal fun InlineLyricsLine(
     val lyricsTextSize = Settings.shared.lyricsTextSize * textSizeMultiplier
     val lyricsLineSpacing = Settings.shared.lyricsLineSpacing
 
-    // Word-by-word highlighting needs lower line opacity for readability.
-    val unlitAlpha = if (isPlusLighter) 0.2f else 0.35f
+    // Unlit lines stay at 0.55 so they remain readable over artwork backgrounds; word highlighting still contrasts with 1.0.
+    val unlitAlpha = if (isPlusLighter) 0.2f else 0.55f
     val targetFocusedAlpha = unlitAlpha
     val targetAlpha = if (isActive) 1f else unlitAlpha
     val targetTranslationAlpha = if (isActive) 0.5f else unlitAlpha
@@ -902,9 +901,9 @@ internal fun InlineLyricsLine(
             else -> TextAlign.Left
         }
 
-    val bodyFontFamily = MaterialTheme.typography.bodyLarge.fontFamily
+    val bodyStyle = MaterialTheme.typography.bodyLarge
     val mainStyle =
-        remember(lyricsTextSize, lyricsLineSpacing, hasJoiningScript, visualAlignment, isRtlContent, bodyFontFamily) {
+        remember(lyricsTextSize, lyricsLineSpacing, hasJoiningScript, visualAlignment, isRtlContent, bodyStyle) {
             TextStyle(
                 fontSize = lyricsTextSize.sp,
                 fontWeight = FontWeight.Bold,
@@ -912,7 +911,8 @@ internal fun InlineLyricsLine(
                 letterSpacing = if (hasJoiningScript) 0.sp else (-0.5).sp,
                 textAlign = visualAlignment,
                 textDirection = if (isRtlContent) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr,
-                fontFamily = bodyFontFamily,
+                fontFamily = bodyStyle.fontFamily,
+                localeList = bodyStyle.localeList,
                 fontFeatureSettings = "liga 0",
                 textMotion = TextMotion.Animated,
                 lineHeightStyle =

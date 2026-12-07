@@ -5,16 +5,18 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.WindowState
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.window.DesktopApplicationScope
+import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.runOnDesktopUiThread
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.tray_by
 import com.metrolist.shared.generated.resources.tray_hide_miniplayer
 import com.metrolist.shared.generated.resources.tray_hide_window
@@ -40,13 +42,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Desktop
 import java.awt.Frame
 import java.awt.Window
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Tray as StockTray
-import dev.nucleusframework.composenativetray.tray.api.Tray as NativeTray
+import dev.nucleusframework.tray.Tray as NativeTray
 
 object ComposeTrayManager {
     init {
@@ -131,11 +135,12 @@ object ComposeTrayManager {
             }
             window.isVisible = true
             if (OsUtil.isMac) {
-                runCatching {
-                    if (Desktop.isDesktopSupported()) {
-                        Desktop.getDesktop().requestForeground(true)
+                val _ =
+                    runCatching {
+                        if (Desktop.isDesktopSupported()) {
+                            Desktop.getDesktop().requestForeground(true)
+                        }
                     }
-                }
             }
             window.toFront()
             window.requestFocus()
@@ -168,8 +173,7 @@ object ComposeTrayManager {
         val currentTrack = PlayerState.currentTrack
         val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
-        @Suppress("DEPRECATION")
-        val icon = painterResource("logo.png")
+        val icon = painterResource(Res.drawable.logo)
 
         val strUnknownTitle = stringResource(Res.string.tray_unknown_title)
         val strUnknown = stringResource(Res.string.tray_unknown)
@@ -283,8 +287,18 @@ object ComposeTrayManager {
                 )
             }
         } else {
+            val iconPath =
+                remember {
+                    if (OsUtil.isWindows) {
+                        IconResources.toTempFile("logo.ico")
+                    } else {
+                        IconResources.toTempFile("logo.png", ".png")
+                    }
+                }
+            // Composable overloads in Nucleus 3.0.4 query the native theme detector without a fallback.
+            @Suppress("DEPRECATION")
             NativeTray(
-                icon = icon,
+                iconPath = File(iconPath).toURI().toString(),
                 tooltip = tooltip,
                 primaryAction = onTrayAction,
                 menuContent = {

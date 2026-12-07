@@ -151,7 +151,7 @@ fun FullscreenPlayerContent(
     onNavigateToArtist: (String) -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
-    onAltShareSong: (() -> Unit)? = null,
+    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleFullscreen: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onShowSleepTimer: () -> Unit,
@@ -362,7 +362,7 @@ private fun FullscreenControlsOverlay(
     onSkipPrevious: () -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
-    onAltShareSong: (() -> Unit)? = null,
+    onAltShareSong: ((onCopied: () -> Unit) -> Unit)? = null,
     onToggleFullscreen: () -> Unit,
     onNavigateToArtist: (String) -> Unit,
     onToggleLyrics: () -> Unit,
@@ -398,9 +398,10 @@ private fun FullscreenControlsOverlay(
     LaunchedEffect(isTv, visible, canControlPlayback) {
         if (isTv) {
             withFrameNanos { }
-            runCatching {
-                if (visible && canControlPlayback) playPauseFocusRequester.requestFocus() else videoFocusRequester.requestFocus()
-            }
+            val _ =
+                runCatching {
+                    if (visible && canControlPlayback) playPauseFocusRequester.requestFocus() else videoFocusRequester.requestFocus()
+                }
         }
     }
 

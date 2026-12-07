@@ -158,6 +158,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.animateCurrentSongColors
@@ -674,13 +675,14 @@ fun QueueScreen(
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
-                            item(key = "queue-heading") {
+                            item(key = "queue-heading", contentType = "heading") {
                                 QueueSectionHeading(stringResource(Res.string.queue))
                             }
                         }
                         itemsIndexed(
                             items = state.tracks,
                             key = { _, item -> item.uniqueKey },
+                            contentType = { _, _ -> "track" },
                         ) { index, track ->
                             val queueIndex = track.queueIndex
                             val isSelected = track.entryKey in state.selectedEntryKeys
@@ -829,15 +831,16 @@ fun QueueScreen(
                         }
 
                         if (state.suggestedTracks.isNotEmpty()) {
-                            item(key = "suggested-gap") {
+                            item(key = "suggested-gap", contentType = "spacer") {
                                 Spacer(modifier = Modifier.height(3.dp))
                             }
-                            item(key = "suggested-heading") {
+                            item(key = "suggested-heading", contentType = "heading") {
                                 QueueSectionHeading(stringResource(Res.string.suggested_tracks))
                             }
                             items(
                                 items = state.suggestedTracks,
                                 key = { item -> item.uniqueKey },
+                                contentType = { "suggested-track" },
                             ) { track ->
                                 val isActive = track.entryKey == state.currentEntryKey
                                 Box {
@@ -1511,12 +1514,17 @@ private fun TrackItem(
                             lineHeight = 20.sp,
                             letterSpacing = 0.15.sp,
                         ),
-                    maxLines = 1,
+                    maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                     color = contentColor,
                 )
                 Row(
-                    modifier = Modifier.height(18.dp),
+                    modifier =
+                        if (Settings.shared.multilineSongTitles) {
+                            Modifier.heightIn(min = 18.dp)
+                        } else {
+                            Modifier.height(18.dp)
+                        },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     MetadataIcons(track = track)
@@ -1959,45 +1967,48 @@ fun QueueScreen(
         val track = tracks.firstOrNull { it.entryKey == menuEntryKey }
         val song = viewModel.getQueueSong(menuEntryKey)
         if (track != null && song != null) {
-            platform.QueueMenu(
-                song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
-                durationText = track.durationText(track.entryKey == currentEntryKey, uiState.duration),
-                isLiked = track.isLiked,
-                onDismiss = { trackMenuEntryKey = null },
-                onRemoveFromQueue =
-                    if (track.canRemove && canControlPlayback) {
-                        { showRemovalUndo(viewModel.removeQueueEntry(menuEntryKey)) }
-                    } else {
-                        null
+            val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+            MaterialTheme(colorScheme = appColorScheme) {
+                platform.QueueMenu(
+                    song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
+                    durationText = track.durationText(track.entryKey == currentEntryKey, uiState.duration),
+                    isLiked = track.isLiked,
+                    onDismiss = { trackMenuEntryKey = null },
+                    onRemoveFromQueue =
+                        if (track.canRemove && canControlPlayback) {
+                            { showRemovalUndo(viewModel.removeQueueEntry(menuEntryKey)) }
+                        } else {
+                            null
+                        },
+                    onPlayNext = {
+                        viewModel.playNextQueueEntry(menuEntryKey)
                     },
-                onPlayNext = {
-                    viewModel.playNextQueueEntry(menuEntryKey)
-                },
-                onStartRadio = {
-                    viewModel.startRadio(song)
-                },
-                onAddToQueue = {
-                    viewModel.addQueueEntry(menuEntryKey)
-                },
-                onLike = {
-                    viewModel.toggleLikeQueueEntry(menuEntryKey)
-                },
-                onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
-                onGoToArtist = onNavigateToArtist,
-                onShare = {
-                    viewModel.shareSong(song)
-                },
-                onAltShare = {
-                    viewModel.copySongLink(song)
-                },
-                onDownload = {
-                    downloadQueueSongs(setOf(menuEntryKey))
-                },
-                onNavigateToListenTogether = {
-                    platform.prepareListenTogetherQueueImport(song.title, listOf(song))
-                    onNavigateToListenTogether()
-                },
-            )
+                    onStartRadio = {
+                        viewModel.startRadio(song)
+                    },
+                    onAddToQueue = {
+                        viewModel.addQueueEntry(menuEntryKey)
+                    },
+                    onLike = {
+                        viewModel.toggleLikeQueueEntry(menuEntryKey)
+                    },
+                    onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                    onGoToArtist = onNavigateToArtist,
+                    onShare = {
+                        viewModel.shareSong(song)
+                    },
+                    onAltShare = {
+                        viewModel.copySongLink(song)
+                    },
+                    onDownload = {
+                        downloadQueueSongs(setOf(menuEntryKey))
+                    },
+                    onNavigateToListenTogether = {
+                        platform.prepareListenTogetherQueueImport(song.title, listOf(song))
+                        onNavigateToListenTogether()
+                    },
+                )
+            }
         } else {
             trackMenuEntryKey = null
         }

@@ -3,6 +3,11 @@ name: Reusable Android Build
 on:
   workflow_call:
     inputs:
+      flex-scheduling:
+        description: Queue nightly builds on spare Blacksmith capacity
+        required: false
+        default: false
+        type: boolean
       run-verification:
         description: Run tests and launch checks, disabled only after the release gate succeeds
         required: false
@@ -153,7 +158,12 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
-          packages: platform-tools
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
 
       - name: Prepare Android signing
         if: inputs.variant != 'debug'

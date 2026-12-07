@@ -30,8 +30,9 @@ export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
 # Discover cursor settings.
-# Skip discovery if coreutils timeout is unavailable; never block startup indefinitely.
+# Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
+    command -v "$1" >/dev/null 2>&1 || return 1
     command -v timeout >/dev/null 2>&1 || return 1
     timeout --kill-after=1s 2s "$@" 2>/dev/null
 }
@@ -55,24 +56,32 @@ if [ -z "$XCURSOR_THEME" ]; then
 fi
 
 if [ -z "$XCURSOR_SIZE" ]; then
-    case "$XDG_CURRENT_DESKTOP:$KDE_FULL_SESSION" in
-        *KDE*|*:true)
-            CURSOR_SIZE="$(probe_cursor kreadconfig6 --file kcminputrc --group Mouse --key cursorSize ||
-                probe_cursor kreadconfig5 --file kcminputrc --group Mouse --key cursorSize)"
-            ;;
-        *)
-            CURSOR_SIZE="$(probe_cursor hyprctl getoption cursor:size | sed -n 's/.*int: *//p')"
-            if [ -z "$CURSOR_SIZE" ]; then
-                CURSOR_SIZE="$(probe_cursor gsettings get org.gnome.desktop.interface cursor-size)"
-            fi
-            ;;
-    esac
+    CURSOR_SIZE="$(probe_cursor xrdb -query | sed -n 's/^Xcursor\.size:[[:space:]]*//p')"
+    if ! [ "$CURSOR_SIZE" -gt 0 ] 2>/dev/null; then
+        CURSOR_SIZE=""
+    fi
+    if [ -z "$CURSOR_SIZE" ]; then
+        case "$XDG_CURRENT_DESKTOP:$KDE_FULL_SESSION" in
+            *KDE*|*:true)
+                CURSOR_SIZE="$(probe_cursor kreadconfig6 --file kcminputrc --group Mouse --key cursorSize ||
+                    probe_cursor kreadconfig5 --file kcminputrc --group Mouse --key cursorSize)"
+                ;;
+            *)
+                CURSOR_SIZE="$(probe_cursor hyprctl getoption cursor:size | sed -n 's/.*int: *//p')"
+                if [ -z "$CURSOR_SIZE" ] && [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_SESSION_TYPE" != "wayland" ]; then
+                    CURSOR_SIZE="$(probe_cursor gsettings get org.gnome.desktop.interface cursor-size)"
+                fi
+                ;;
+        esac
+    fi
     if [ -n "$CURSOR_SIZE" ] && [ "$CURSOR_SIZE" -gt 0 ] 2>/dev/null; then
         export XCURSOR_SIZE="$CURSOR_SIZE"
     fi
 fi
 
-export METROLIST_CURSOR_CONFIGURED=1
+if [ -n "$XCURSOR_SIZE" ]; then
+    export METROLIST_CURSOR_CONFIGURED=1
+fi
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 exec "$DIR/../lib/native/Metrolist" "$@"

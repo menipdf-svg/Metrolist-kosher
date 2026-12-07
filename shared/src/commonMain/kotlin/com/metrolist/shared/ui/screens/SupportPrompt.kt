@@ -42,7 +42,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import org.jetbrains.compose.resources.stringResource
 import kotlin.random.Random
 
-private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "adrielGGmotion", "l6t9")
+private val SupportedDeveloperHandles = listOf("nyxiereal", "mostafaalagamy", "l6t9", "adrielGGmotion")
 private val SupportPromptLaunchRange = 8..20
 
 internal object SupportPromptSchedule {
@@ -112,7 +112,7 @@ fun SupportPrompt() {
                                         .weight(1f)
                                         .clip(MaterialTheme.shapes.medium)
                                         .clickable(onClickLabel = sponsorLabel, role = Role.Button) {
-                                            runCatching { uriHandler.openUri(checkNotNull(developer.sponsorUrl)) }
+                                            val _ = runCatching { uriHandler.openUri(checkNotNull(developer.sponsorUrl)) }
                                         }.padding(vertical = 8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),

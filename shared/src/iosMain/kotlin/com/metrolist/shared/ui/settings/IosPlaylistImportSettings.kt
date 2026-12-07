@@ -59,7 +59,6 @@ import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
 import com.metrolist.shared.generated.resources.import_source_text_file
-import com.metrolist.shared.generated.resources.import_source_youtube_music
 import com.metrolist.shared.generated.resources.import_status_failed
 import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.generated.resources.import_status_fetching_tracks
@@ -80,7 +79,6 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
@@ -129,7 +127,6 @@ fun IosPlaylistImportSettings(
     var duplicate by remember { mutableStateOf<ImportProgressState.DuplicateDetected?>(null) }
     val defaultImportedPlaylistTitle = stringResource(Res.string.import_default_imported_playlist_title)
     val textFileSource = stringResource(Res.string.import_source_text_file)
-    val youtubeMusicSource = stringResource(Res.string.import_source_youtube_music)
     val fallbackTitles =
         PlaylistImportFallbackTitles(
             playlist = stringResource(Res.string.playlist),
@@ -171,31 +168,10 @@ fun IosPlaylistImportSettings(
                                     },
                             )
                         } else {
-                            val value = input.trim()
-                            val playlistId = PlaylistImportManager.parsePlaylistId(value)
-                            if (playlistId != null && UnifiedPlaylistImporter.isYouTubePlaylistInput(value)) {
-                                val loaded = manager.loadYouTubePlaylist(playlistId, fallbackTitles.importedPlaylist).getOrThrow()
-                                val (title, songs, coverUrl) = loaded
-                                ImportedPlaylistData(
-                                    title = title,
-                                    tracks =
-                                        songs.map { song ->
-                                            PlaylistImportManager.CsvTrack(
-                                                song.title,
-                                                song.artists.joinToString(", ") { it.name },
-                                                song.id,
-                                            )
-                                        },
-                                    source = youtubeMusicSource,
-                                    sourceYouTubePlaylistId = playlistId,
-                                    coverUrl = coverUrl,
-                                )
-                            } else {
-                                UnifiedPlaylistImporter
-                                    .parseFromInput(value, fallbackTitles) { loaded, total ->
-                                        progress = ImportProgressState.LoadingTracks("", loaded, total)
-                                    }.getOrThrow()
-                            }
+                            manager
+                                .prepareFromInput(input, fallbackTitles) { loaded, total ->
+                                    progress = ImportProgressState.LoadingTracks("", loaded, total)
+                                }.getOrThrow()
                         }
                     tracks = data.tracks
                     pendingCsv = data.csv
@@ -248,19 +224,20 @@ fun IosPlaylistImportSettings(
                             return@launch
                         }
                     }
-                    UnifiedPlaylistImporter
-                        .executeImport(
-                            manager,
-                            title,
-                            tracks,
-                            target,
-                            provider,
-                            sourceYouTubePlaylistId,
-                            coverUrl,
-                        ) {
-                            progress = it
-                            PlaylistImportStatusManager.updateProgress(statusId, it)
-                        }.getOrThrow()
+                    val _ =
+                        UnifiedPlaylistImporter
+                            .executeImport(
+                                manager,
+                                title,
+                                tracks,
+                                target,
+                                provider,
+                                sourceYouTubePlaylistId,
+                                coverUrl,
+                            ) {
+                                progress = it
+                                PlaylistImportStatusManager.updateProgress(statusId, it)
+                            }.getOrThrow()
                 } catch (error: CancellationException) {
                     if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
