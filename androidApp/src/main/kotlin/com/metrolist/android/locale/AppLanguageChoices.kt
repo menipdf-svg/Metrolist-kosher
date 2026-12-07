@@ -10,7 +10,8 @@ import com.metrolist.shared.ui.settings.SettingsChoice
 import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 
-private const val KOSHER_HEBREW_LABEL = "עברית מתוקן"
+private const val FORK_HEBREW_LABEL = "עברית"
+private val STANDARD_HEBREW_TAGS = setOf("iw", "he")
 
 @Composable
 fun rememberAppLanguageChoices(): List<SettingsChoice> {
@@ -20,10 +21,12 @@ fun rememberAppLanguageChoices(): List<SettingsChoice> {
             BuildConfig.BUNDLED_LANGUAGE_TAGS
                 .split(',')
                 .filter(String::isNotBlank)
+                // The standard Hebrew catalog is replaced by the fork's own, so only that one is offered.
+                .filterNot { it in STANDARD_HEBREW_TAGS }
                 .map { tag ->
                     val locale = Locale.forLanguageTag(tag)
                     // The fork's own Hebrew catalog uses an otherwise unused language tag, so it needs its own label.
-                    val label = if (tag == FORK_HEBREW_LANGUAGE_TAG) KOSHER_HEBREW_LABEL else locale.getDisplayName(locale).ifBlank { tag }
+                    val label = if (tag == FORK_HEBREW_LANGUAGE_TAG) FORK_HEBREW_LABEL else locale.getDisplayName(locale).ifBlank { tag }
                     SettingsChoice(tag, label)
                 }.sortedBy(SettingsChoice::label)
     }
