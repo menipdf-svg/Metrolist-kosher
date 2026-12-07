@@ -2563,6 +2563,7 @@
     <string name="recognition_microphone_permission_not_granted">Microphone permission not granted</string>
     <!-- Translators: Message explaining no match try clearer section in the music recognition. -->
     <string name="recognition_no_match_try_clearer_section">No match found. Try a louder or clearer section.</string>
+    <string name="recognition_not_approved">The recognized song is not by an approved artist.</string>
     <!-- Translators: Error message about service temporarily unavailable in the music recognition. -->
     <string name="recognition_service_temporarily_unavailable">Music recognition service temporarily unavailable</string>
     <!-- Translators: Label for too many requests in the music recognition. -->

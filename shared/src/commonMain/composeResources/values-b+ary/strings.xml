@@ -1149,6 +1149,7 @@
   <string name="recognition_network_error">לא ניתן להגיע לשירות הזיהוי. בדוק את החיבור לאינטרנט ונסה שוב.</string>
   <string name="recognition_microphone_permission_not_granted">הרשאת המיקרופון לא ניתנה</string>
   <string name="recognition_no_match_try_clearer_section">לא נמצאה התאמה. נסה קטע חזק או ברור יותר.</string>
+  <string name="recognition_not_approved">השיר שזוהה אינו של זמר מאושר.</string>
   <string name="recognition_service_temporarily_unavailable">שירות זיהוי המוזיקה אינו זמין זמנית</string>
   <string name="recognition_too_many_requests">יותר מדי בקשות זיהוי</string>
   <string name="recognize_nearby_music">זיהוי מוזיקה בסביבה</string>

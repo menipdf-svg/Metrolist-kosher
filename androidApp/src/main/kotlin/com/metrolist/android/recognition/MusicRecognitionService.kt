@@ -15,8 +15,10 @@ import com.metrolist.shared.generated.resources.recognition_failed
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
 import com.metrolist.shared.generated.resources.recognition_network_error
 import com.metrolist.shared.generated.resources.recognition_no_match_try_clearer_section
+import com.metrolist.shared.generated.resources.recognition_not_approved
 import com.metrolist.shared.recognition.NoRecognitionMatchException
 import com.metrolist.shared.recognition.RecognitionAudio
+import com.metrolist.shared.recognition.RecognitionNotApprovedException
 import com.metrolist.shared.recognition.RecognitionStatus
 import com.metrolist.shared.recognition.RecognitionUserException
 import com.metrolist.shared.recognition.ShazamRecognitionClient
@@ -109,12 +111,19 @@ object MusicRecognitionService : KoinComponent {
                     return@withContext RecognitionStatus.Ready.also { _status.value = it }
                 }
                 currentCoroutineContext().ensureActive()
+                // Search results are already limited to approved artists, so a song that cannot be found there is
+                // hidden like any other unapproved song. The video id found here also replaces the one Shazam gave.
+                val approvedVideoId = resolveYoutubeVideoId(result) ?: throw RecognitionNotApprovedException()
+                val approvedResult = result.copy(youtubeVideoId = approvedVideoId)
+                if (cancelRequested) {
+                    return@withContext RecognitionStatus.Ready.also { _status.value = it }
+                }
                 completeRecognition(
-                    result = result,
-                    save = { database.dao().insert(result.toRecognitionHistory()) },
-                    resolve = { if (session === activeSession) resolveYoutubeVideoId(result) else null },
+                    result = approvedResult,
+                    save = { database.dao().insert(approvedResult.toRecognitionHistory()) },
+                    resolve = { if (session === activeSession) resolveYoutubeVideoId(approvedResult) else null },
                     updateVideoId = { videoId ->
-                        val trackId = result.historyTrackId
+                        val trackId = approvedResult.historyTrackId
                         database.dao().updateRecognitionHistoryVideoId(trackId, videoId)
                         database.dao().updateRecognitionHistoryLikedByTrack(trackId, SongLikeState.isLiked(videoId))
                     },
@@ -129,6 +138,8 @@ object MusicRecognitionService : KoinComponent {
             } catch (e: Exception) {
                 if (cancelRequested) {
                     RecognitionStatus.Ready
+                } else if (e is RecognitionNotApprovedException) {
+                    RecognitionStatus.NoMatch(getString(Res.string.recognition_not_approved))
                 } else if (e is NoRecognitionMatchException) {
                     RecognitionStatus.NoMatch(getString(Res.string.recognition_no_match_try_clearer_section))
                 } else {
