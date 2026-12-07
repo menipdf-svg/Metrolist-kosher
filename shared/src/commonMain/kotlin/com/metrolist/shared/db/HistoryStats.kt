@@ -435,13 +435,6 @@ suspend fun MusicDatabase.historyStatisticsSnapshot(
     lastFm: List<LastFmListen> = emptyList(),
 ): HistoryStatisticsSnapshot = statisticsSnapshot(sinceMs, untilMs, catalogArtistIds, localTime, mergeSourcesByDay = false, lastFm = lastFm)
 
-suspend fun MusicDatabase.wrappedStatisticsSnapshot(
-    sinceMs: Long,
-    untilMs: Long,
-    lastFm: List<LastFmListen> = emptyList(),
-): HistoryStatisticsSnapshot =
-    statisticsSnapshot(sinceMs, untilMs, catalogArtistIds = true, localTime = true, mergeSourcesByDay = true, lastFm = lastFm)
-
 private suspend fun MusicDatabase.statisticsSnapshot(
     sinceMs: Long,
     untilMs: Long,
