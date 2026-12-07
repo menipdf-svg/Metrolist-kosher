@@ -88,7 +88,7 @@ import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-private const val KTUNE_REPOSITORY_URL = "https://github.com/menipdf-svg/K-tune"
+private const val KTUNE_REPOSITORY_URL = "https://github.com/super-atar/k-tune"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

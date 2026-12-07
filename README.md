@@ -23,7 +23,7 @@ K-tune הוא נגן מוזיקה ל-YouTube Music, שנבנה לציבור שו
 
 ## הורדה
 
-הגרסה האחרונה נמצאת בעמוד [Releases](https://github.com/menipdf-svg/K-tune/releases). קובץ ההתקנה הוא `k-tune.apk`. אחרי ההתקנה הראשונה העדכונים מתבצעים מתוך האפליקציה.
+הגרסה האחרונה נמצאת בעמוד [Releases](https://github.com/super-atar/k-tune/releases). קובץ ההתקנה הוא `k-tune.apk`. אחרי ההתקנה הראשונה העדכונים מתבצעים מתוך האפליקציה.
 
 ## רשימת הזמרים המאושרים
 

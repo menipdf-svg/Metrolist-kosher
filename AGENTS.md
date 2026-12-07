@@ -141,7 +141,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 
 ## K-tune (Metrolist-kosher) — מצב הפרויקט
 
-עודכן: 2026-12-03. ריפו: `menipdf-svg/K-tune` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **K-tune**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
+עודכן: 2026-12-03. ריפו: `super-atar/k-tune` (פורק של Metrolist, לקוח YouTube Music ב-Kotlin Multiplatform). שם האפליקציה: **K-tune**, גרסה **0.8.0-beta** (בטא ציבורית מתוכננת). האפליקציה מנגנת רק זמרים מאושרים.
 
 ### ארכיטקטורה שחשוב להכיר
 - **סינון מאושרים**: `shared/.../settings/BlockedContent.kt` (snapshot; `isOutsideApprovedArtists`, `filterHomeItems`, `filterAlbumPage`, `filterSongs`). עובד לפי מזהה ערוץ כשקיים, אחרת לפי שם.
@@ -175,6 +175,6 @@ If a change breaks an existing test that falls outside the list, delete that tes
 - חסימת אינטרנט בהצטרפות לקבוצה ("שכח מזה").
 
 ### כלי עבודה ומגבלות
-- בנייה: `gh workflow run build-android.yml --repo menipdf-svg/K-tune --ref <branch> -f variant=debug`. גרסה ל-Android: versionCode קבוע 155, versionName מ-`gradle.properties`.
+- בנייה: `gh workflow run build-android.yml --repo super-atar/k-tune --ref <branch> -f variant=debug`. גרסה ל-Android: versionCode קבוע 155, versionName מ-`gradle.properties`.
 - קומפילציה מקומית לא אפשרית, רק ב-CI. `gh` GraphQL חסום (להשתמש ב-REST). תוסף Chrome לא נגיש.
 - שמות זמרים: מחרוזות עבריות ב-`values-b+ary` בלבד, עם `'` רגיל.
