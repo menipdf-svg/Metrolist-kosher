@@ -21,6 +21,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isVideoType
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
@@ -186,13 +187,16 @@ class PlaylistImportManager(
         coverUrl: String? = null,
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
-        val importSongs = if (destination == Destination.Favorites) songs.distinctBy { it.id } else songs
+        // Imported playlists keep only approved artists. The remote copy below runs only when the list is unchanged.
+        val blockedContent = BlockedContent.snapshot()
+        val approvedSongs = songs.filter { it.isLocal || !blockedContent.isBlocked(it) }
+        val importSongs = if (destination == Destination.Favorites) approvedSongs.distinctBy { it.id } else approvedSongs
         var createdRemotePlaylistId: String? = null
         var importedSongCount = 0
         var resumablePlaylist: PlaylistEntity? = null
         return try {
             if (name.isBlank()) throw ImportException(ImportErrorKey.EmptyInput)
-            if (songs.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
+            if (importSongs.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
             if (destination is Destination.EXISTING && !destination.playlist.isEditable) {
                 throw ImportException(ImportErrorKey.Generic)
             }
