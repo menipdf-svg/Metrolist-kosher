@@ -19,6 +19,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +88,7 @@ import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.login_failed_with_error
 import com.metrolist.shared.generated.resources.page_load_failed_with_error
 import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.generated.resources.sign_in_on_tv
 import com.metrolist.shared.generated.resources.sign_in_to_youtube_music
 import com.metrolist.shared.generated.resources.switch_youtube_channel
@@ -706,7 +708,24 @@ fun LoginScreen(
                 )
             }
 
-            if (tvWarningAccepted && isLoading && loginStage != LoginStage.SelectingAccount) {
+            // YouTube Music only loads to hand over the sign-in data, so keep it covered unless the user must browse it.
+            if (tvWarningAccepted && onYouTubeMusic && loginStage != LoginStage.BrowsingAccounts) {
+                Box(
+                    modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        ContainedLoadingIndicator()
+                        Text(
+                            text = stringResource(Res.string.scrobble_connecting),
+                            modifier = Modifier.padding(top = 16.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+
+            if (tvWarningAccepted && isLoading && !onYouTubeMusic && loginStage != LoginStage.SelectingAccount) {
                 ContainedLoadingIndicator(
                     modifier = Modifier.align(Alignment.Center),
                 )

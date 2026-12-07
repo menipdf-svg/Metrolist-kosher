@@ -20,13 +20,11 @@ internal fun isTrustedLoginUrl(
         providerRoots.firstOrNull { provider == it || provider.endsWith(".$it") }
             ?: AmazonMusicPlaylistImporter.marketplaceHosts.firstOrNull { it == provider }?.removePrefix("music.")
             ?: return false
+    // YouTube sign-in only needs the Google account pages and the final music.youtube.com page, so no other
+    // Google or YouTube page can be opened from inside the login window.
+    if (root == "youtube.com") return host in YOUTUBE_LOGIN_HOSTS || REGIONAL_GOOGLE_ACCOUNTS.matches(host)
     if (host == root || host.endsWith(".$root")) return true
     return when (root) {
-        // Google sign-in can pass through interstitials such as gds.google.com and regional hosts such as accounts.google.co.uk.
-        "youtube.com" -> {
-            host == "google.com" || host.endsWith(".google.com") || REGIONAL_GOOGLE_ACCOUNTS.matches(host)
-        }
-
         "spotify.com", "deezer.com", "tidal.com" -> {
             host in setOf("accounts.google.com", "appleid.apple.com", "account.apple.com", "www.facebook.com", "m.facebook.com")
         }
@@ -45,4 +43,16 @@ internal fun openExternalLoginUrl(
     context.startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri()))
 }
 
+// Account pages, consent interstitials, the cookie hand-off host and the page the sign-in ends on.
+private val YOUTUBE_LOGIN_HOSTS =
+    setOf(
+        "accounts.google.com",
+        "gds.google.com",
+        "consent.google.com",
+        "accounts.youtube.com",
+        "consent.youtube.com",
+        "music.youtube.com",
+    )
+
+// Regional account hosts such as accounts.google.co.uk.
 private val REGIONAL_GOOGLE_ACCOUNTS = Regex("""accounts\.google\.(com?\.)?[a-z]{2}""")
