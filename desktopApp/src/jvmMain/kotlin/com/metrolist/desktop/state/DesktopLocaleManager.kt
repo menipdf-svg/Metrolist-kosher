@@ -13,7 +13,8 @@ data class DesktopLanguage(
     val isSystem: Boolean = false,
 )
 
-private const val KOSHER_HEBREW_LABEL = "עברית מתוקן"
+private const val FORK_HEBREW_LABEL = "עברית"
+private val STANDARD_HEBREW_TAGS = setOf("iw", "he")
 
 object DesktopLocaleManager {
     const val SYSTEM = "SYSTEM"
@@ -45,9 +46,10 @@ object DesktopLocaleManager {
 
     fun languages(): List<DesktopLanguage> =
         listOf(DesktopLanguage(SYSTEM, isSystem = true)) +
-            bundledTags.map { tag ->
+            // The standard Hebrew catalog is replaced by the fork's own, so only that one is offered.
+            bundledTags.filterNot { it in STANDARD_HEBREW_TAGS }.map { tag ->
                 val locale = Locale.forLanguageTag(tag)
-                DesktopLanguage(tag, if (tag == FORK_HEBREW_LANGUAGE_TAG) KOSHER_HEBREW_LABEL else locale.getDisplayName(locale))
+                DesktopLanguage(tag, if (tag == FORK_HEBREW_LANGUAGE_TAG) FORK_HEBREW_LABEL else locale.getDisplayName(locale))
             }
 
     fun displayName(

@@ -148,7 +148,7 @@ If a change breaks an existing test that falls outside the list, delete that tes
 - **רשימות מרוחקות** בריפו `super-atar/List-of-Approved-Singers`: `approved-artists.txt` (חרדים בלבד), `approved-artists-dati.txt` (דתיים בלבד, בלי חפיפה עם הקובץ הראשון), `blocked-songs.txt` (שירים חסומים). נטענות מחדש כל 10 דקות דרך `ApprovedArtistsRemote`.
 - **קהל (חרדים/דתיים)**: הגדרה `approvedAudience` (`HAREDI` / `BOTH`). ריק = כמו חרדים בלבד. הבחירה חד-פעמית וסופית, בלוח "זמרים מאושרים" בהגדרות (`ApprovedArtistsPanel`). קובץ הדתיים נוסף לרשימה רק אם נבחר BOTH. APK ישן מתעלם מהקובץ.
 - **דף הבית**: `HomeViewModel`, `HomeShelfBuilder`, `HomeContent` (`HomeGallery`). שורות שהוספנו: "שירים חדשים" (`ApprovedNewSongs`) ו"בשבילך" (`ApprovedForYou`), רק במצב "רק מאושרים".
-- **עברית**: קטלוג ייעודי לפורק `values-b+ary/strings.xml` (תג `ary`, "עברית מתוקן"), מותאם למונחי YouTube Music (69 מונחים נבחרים).
+- **עברית**: קטלוג ייעודי לפורק `values-b+ary/strings.xml` (תג `ary`, "עברית"), מותאם למונחי YouTube Music (69 מונחים נבחרים).
 
 ### מה כבר ב-main
 - עברית מלוטשת + מונחי YTM, תיקוני מני ("מראה", "ערכת נושא", "טוקן").
