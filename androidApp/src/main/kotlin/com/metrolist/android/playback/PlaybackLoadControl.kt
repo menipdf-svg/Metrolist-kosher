@@ -72,7 +72,7 @@ private class PlaybackLoadControl(
         val byteBudgetReached = getAllocator(parameters.playerId).totalBytesAllocated >= playbackTargetBufferBytes(false)
         val refillDurationUs =
             Util
-                .getMediaDurationForPlayoutDuration(20_000_000L, parameters.playbackSpeed.coerceAtLeast(1f))
+                .getMediaDurationForPlayoutDuration(60_000_000L, parameters.playbackSpeed.coerceAtLeast(1f))
                 .coerceAtMost(90_000_000L)
         loadingAudioBurst =
             when {
