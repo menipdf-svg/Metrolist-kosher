@@ -113,7 +113,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
 
                 SettingsPageId.CONTENT to "filtering" -> {
                     listOf(
-                        "hideExplicit",
                         "hideVideoSongs",
                         "hideNonMusicalVideos",
                         "hidePodcasts",
@@ -121,7 +120,6 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "blockAiArtists",
                         "hideShortSongs",
                         "minimumDuration",
-                        "explicitOnly",
                     )
                 }
 
