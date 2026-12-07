@@ -717,29 +717,6 @@ private fun buildIntegrationsRegistry(
     }
 
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
-    if (host.listenTogetherManager != null || host.onOpenListenTogether != null) {
-        builder.customPage(
-            SettingsPageId.LISTEN_TOGETHER,
-            stringResource(Res.string.listen_together),
-            settingsPageSubtitle(
-                stringResource(Res.string.settings_listen_together_overview),
-                integrationStatus(settings.listenTogetherEnabled, settings.listenTogetherUsername, requiresAccount = true),
-            ),
-            MetrolistIcons.Outlined.Headphones,
-            SettingsTone.BLUE,
-            searchTerms =
-                listOf(
-                    stringResource(Res.string.listen_together_description),
-                    stringResource(Res.string.username),
-                    stringResource(Res.string.listen_together_server),
-                    stringResource(Res.string.listen_together_blocked_users),
-                    stringResource(Res.string.listen_together_auto_approval_joins),
-                    stringResource(Res.string.listen_together_auto_approval_suggestions),
-                    stringResource(Res.string.listen_together_sync_volume),
-                    stringResource(Res.string.server_logs),
-                ),
-        )
-    }
     if (host.carLightsContent != null) {
         builder.customPage(
             SettingsPageId.CAR_LIGHTS,
@@ -766,7 +743,6 @@ private fun buildIntegrationsRegistry(
             SettingsPageId.LAST_FM,
             SettingsPageId.LISTEN_BRAINZ,
             SettingsPageId.DEVICE_CONNECT.takeIf { host.deviceConnect != null },
-            SettingsPageId.LISTEN_TOGETHER.takeIf { host.listenTogetherManager != null || host.onOpenListenTogether != null },
             SettingsPageId.CAR_LIGHTS.takeIf { host.carLightsContent != null },
         ).toTypedArray(),
     )
