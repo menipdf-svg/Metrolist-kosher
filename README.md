@@ -33,6 +33,4 @@ K-tune היא אפליקציית מוזיקה חרדית ודתית ל-Android, 
 
 K-tune הוא פורק של [Metrolist](https://github.com/MetrolistGroup/Metrolist) ומופץ ברישיון GPL-3.0. ראו את קובץ [LICENSE](LICENSE).
 
-הפרויקט נתמך על ידי לומדי תורה ושומרי המצוות על פי הוראות השולחן ערוך. פותח על ידי super-star.
-
 </div>
