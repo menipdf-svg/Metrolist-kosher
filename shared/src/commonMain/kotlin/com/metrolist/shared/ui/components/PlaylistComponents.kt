@@ -116,7 +116,7 @@ private fun PlaylistHeaderArtwork(
             PlaylistCoverImage(url = playlist.customThumbnail, modifier = modifier)
         }
 
-        playlist?.isLocal == true -> {
+        playlist != null && (playlist.isLocal || playlist.isEditable) -> {
             LocalPlaylistArtwork(playlist.artworkThumbnails, modifier, fallbackUrl = playlist.thumbnail)
         }
 

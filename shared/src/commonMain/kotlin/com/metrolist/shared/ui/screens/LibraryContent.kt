@@ -1007,7 +1007,7 @@ private fun LibraryItem(
     val artistId = (item as? ArtistItem)?.id
     val localArtwork =
         (item as? PlaylistItem)
-            ?.takeIf { it.isLocal && it.customThumbnail.isNullOrBlank() }
+            ?.takeIf { (it.isLocal || it.isEditable) && it.customThumbnail.isNullOrBlank() }
             ?.artworkThumbnails
     if (isGridView) {
         Box {

@@ -1,5 +1,6 @@
 package com.metrolist.shared.viewmodels
 
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.YTItem
@@ -43,7 +44,10 @@ class LibraryPresentation(
                     // unapproved artists and playlists not created in the app stay hidden.
                     BlockedContent
                         .filterItems(input.items, blockedContent)
-                        .filterNot(blockedContent::isHiddenFromSearch),
+                        .filterNot { item ->
+                            // Playlists the user owns stay (they are created or imported in the app); saved ones from others are hidden.
+                            if (item is PlaylistItem) !item.isLocal && !item.isEditable else blockedContent.isHiddenFromSearch(item)
+                        },
                     input.filter,
                     input.hiddenItemKeys,
                     input.sortType,
