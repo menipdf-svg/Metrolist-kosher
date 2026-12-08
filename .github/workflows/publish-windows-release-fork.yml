@@ -1,7 +1,6 @@
 name: Publish Windows release (fork)
 
-# Publishes a finished Build Windows (fork) run as its own release, separate from the Android one.
-# The tag windows-v<version> never matches the app updaters' version pattern, so Android ignores it.
+# Attaches a finished Build Windows (fork) run to the release v<version> that already holds the Android files.
 
 on:
   workflow_dispatch:
@@ -53,8 +52,8 @@ jobs:
           NOTES: ${{ inputs.notes }}
         run: |
           set -euo pipefail
-          tag="windows-v$VERSION"
-          # --latest=false keeps the Android release as the repository's latest.
+          tag="v$VERSION"
+          # --latest=false so a fallback create never takes over as latest.
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" release/* --clobber --repo "$GITHUB_REPOSITORY"
           else
