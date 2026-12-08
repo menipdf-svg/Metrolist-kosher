@@ -28,6 +28,7 @@ import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
@@ -700,6 +701,15 @@ class LibraryViewModel(
                 downloadedSongIds?.first()?.let { dao.downloadedCollectionKeys(it.toList()) }
                     ?: dao.downloadedCollectionKeys()
             ).first().toSet()
+        // A playlist that holds a song without an approved artist is hidden whole, so its cover never shows one.
+        val approvalSnapshot = BlockedContent.snapshot()
+        val playlistsWithUnapprovedSongs =
+            dao
+                .playlistSongArtists(playlistEntities.map { it.id })
+                .groupBy { it.playlistId }
+                .filterValues { rows ->
+                    rows.groupBy { it.songId }.values.any { song -> approvalSnapshot.isOutsideApprovedArtistIds(song.map { it.artistId }) }
+                }.keys
         val playlistStats =
             playlistEntities
                 .takeIf { it.isNotEmpty() }
@@ -714,7 +724,7 @@ class LibraryViewModel(
                 .let { dao.playlistPreviewThumbnails(it) }
                 .groupBy({ it.playlistId }, { it.thumbnailUrl })
         val playlists =
-            playlistEntities.map { entity ->
+            playlistEntities.filter { it.id !in playlistsWithUnapprovedSongs }.map { entity ->
                 val stats = playlistStats[entity.id]
                 PlaylistItem(
                     id = entity.browseId ?: entity.id,

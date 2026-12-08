@@ -28,6 +28,12 @@ data class PlaylistPreviewThumbnail(
     val thumbnailUrl: String,
 )
 
+data class PlaylistSongArtist(
+    val playlistId: String,
+    val songId: String,
+    val artistId: String,
+)
+
 data class PlaylistDownloadMember(
     val songId: String,
     val isLocal: Boolean,
@@ -360,6 +366,24 @@ interface PlaylistDao {
 
     @RawQuery
     suspend fun playlistPreviewThumbnails(query: RoomRawQuery): List<PlaylistPreviewThumbnail>
+
+    @RawQuery
+    suspend fun playlistSongArtists(query: RoomRawQuery): List<PlaylistSongArtist>
+
+    // One row per song and artist of the given playlists; songs without artist rows are not listed.
+    suspend fun playlistSongArtists(playlistIds: List<String>): List<PlaylistSongArtist> =
+        playlistIds.chunked(500).flatMap { batch ->
+            val placeholders = batch.joinToString(",") { "?" }
+            playlistSongArtists(
+                RoomRawQuery(
+                    "SELECT m.playlistId AS playlistId, m.songId AS songId, a.artistId AS artistId " +
+                        "FROM playlist_song_map m JOIN song_artist_map a ON a.songId = m.songId " +
+                        "WHERE m.playlistId IN ($placeholders)",
+                ) { statement ->
+                    batch.forEachIndexed { index, id -> statement.bindText(index + 1, id) }
+                },
+            )
+        }
 
     suspend fun playlistPreviewThumbnails(playlistIds: List<String>): List<PlaylistPreviewThumbnail> =
         playlistIds.chunked(250).flatMap { batch ->

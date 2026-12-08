@@ -421,6 +421,9 @@ data class SongBlockSnapshot internal constructor(
     internal fun isOutsideApprovedArtists(artists: List<ArtistTiny>): Boolean =
         approvedOnly && artists.none { artist -> artist.id?.takeIf(String::isNotBlank)?.let { it in approvedArtistIds } == true }
 
+    // True when none of the given artist channel ids is approved.
+    internal fun isOutsideApprovedArtistIds(artistIds: Collection<String>): Boolean = approvedOnly && artistIds.none { it in approvedArtistIds }
+
     fun isBlocked(song: SongItem): Boolean {
         if (song.isUnavailable) return false
         return song.id in songIds ||
