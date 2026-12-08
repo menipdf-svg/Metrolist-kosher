@@ -1,0 +1,134 @@
+name: Build Windows (fork)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: x64 portable ZIP
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: desktop-windows-fork
+          persist-configuration-cache: 'false'
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: metro-wv2-helper/global.json
+
+      - name: Build Windows login helper
+        shell: pwsh
+        working-directory: metro-wv2-helper
+        run: |
+          $output = "../desktopApp/src/desktopMain/resources/windows"
+          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-x64 --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true
+          if ($LASTEXITCODE -ne 0) { throw "Windows login helper build failed with exit code $LASTEXITCODE" }
+
+      - name: Build Windows portable package
+        shell: bash
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+          LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          ./gradlew :desktopApp:assembleWindowsRelease \
+            -Pmetrolist.debug=false \
+            -Pmetrolist.verifyPackaging=false \
+            -Pmetrolist.desktop.arch=x86_64 \
+            --no-daemon \
+            --no-configuration-cache
+          mv dist/Metrolist-Desktop-Windows.zip dist/k-tune-desktop-windows.zip
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-portable
+          path: dist/k-tune-desktop-windows.zip
+          if-no-files-found: error
+
+  installer:
+    name: x64 installer EXE
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check out pinned MetrolistManager
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: MetrolistGroup/MetrolistManager
+          ref: 18d2846bcc95847f08ea969d707222c1566d9f65
+          path: manager-source
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: manager-source/go.mod
+          cache-dependency-path: manager-source/go.sum
+
+      - name: Generate release-bound manager config
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path gradle.properties -Pattern '^appVersion=(.+)$').Matches[0].Groups[1].Value.Trim()
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $config = @"
+          package buildconfig
+
+          const (
+              TargetVersion = "$version"
+              ReleaseTag = "v$version"
+              DesktopAssetName = "k-tune-desktop-windows.zip"
+              RepositoryOwner = "super-atar"
+              RepositoryName = "k-tune"
+          )
+          "@
+          Set-Content -Path "manager-source/internal/buildconfig/config.go" -Value $config -Encoding utf8
+
+      - name: Embed Windows resources
+        working-directory: manager-source
+        shell: pwsh
+        run: >-
+          go run github.com/akavel/rsrc@v0.10.2
+          -arch amd64
+          -manifest MetrolistManager.exe.manifest
+          -ico ../desktopApp/src/desktopMain/resources/logo.ico
+          -o rsrc_windows_amd64.syso
+
+      - name: Build installer
+        working-directory: manager-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          go build -trimpath -ldflags "-s -w -H=windowsgui" -o "dist/k-tune-installer-windows-x64-$env:APP_VERSION.exe" .
+
+      - name: Upload installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-installer
+          path: manager-source/dist/k-tune-installer-windows-x64-*.exe
+          if-no-files-found: error
