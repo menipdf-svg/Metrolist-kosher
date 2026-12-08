@@ -708,7 +708,8 @@ class LibraryViewModel(
                 .associateBy { it.playlistId }
         val previews =
             playlistEntities
-                .filter { it.isLocal || it.browseId == null }
+                // Owned playlists (local or synced) get a collage; saved playlists from others keep a neutral cover.
+                .filter { it.isLocal || it.browseId == null || it.isEditable }
                 .map { it.id }
                 .let { dao.playlistPreviewThumbnails(it) }
                 .groupBy({ it.playlistId }, { it.thumbnailUrl })
