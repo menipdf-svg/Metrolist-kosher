@@ -31,7 +31,9 @@ data class PlaylistPreviewThumbnail(
 data class PlaylistSongArtist(
     val playlistId: String,
     val songId: String,
-    val artistId: String,
+    val thumbnailUrl: String?,
+    val position: Int,
+    val artistId: String?,
 )
 
 data class PlaylistDownloadMember(
@@ -370,15 +372,17 @@ interface PlaylistDao {
     @RawQuery
     suspend fun playlistSongArtists(query: RoomRawQuery): List<PlaylistSongArtist>
 
-    // One row per song and artist of the given playlists; songs without artist rows are not listed.
+    // One row per song and artist of the given playlists, in playlist order; a song without artists has one row with a null artist.
     suspend fun playlistSongArtists(playlistIds: List<String>): List<PlaylistSongArtist> =
         playlistIds.chunked(500).flatMap { batch ->
             val placeholders = batch.joinToString(",") { "?" }
             playlistSongArtists(
                 RoomRawQuery(
-                    "SELECT m.playlistId AS playlistId, m.songId AS songId, a.artistId AS artistId " +
-                        "FROM playlist_song_map m JOIN song_artist_map a ON a.songId = m.songId " +
-                        "WHERE m.playlistId IN ($placeholders)",
+                    "SELECT m.playlistId AS playlistId, m.songId AS songId, s.thumbnailUrl AS thumbnailUrl, " +
+                        "m.position AS position, a.artistId AS artistId " +
+                        "FROM playlist_song_map m JOIN song s ON s.id = m.songId " +
+                        "LEFT JOIN song_artist_map a ON a.songId = m.songId " +
+                        "WHERE m.playlistId IN ($placeholders) ORDER BY m.position",
                 ) { statement ->
                     batch.forEachIndexed { index, id -> statement.bindText(index + 1, id) }
                 },

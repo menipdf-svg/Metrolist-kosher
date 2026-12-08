@@ -701,39 +701,54 @@ class LibraryViewModel(
                 downloadedSongIds?.first()?.let { dao.downloadedCollectionKeys(it.toList()) }
                     ?: dao.downloadedCollectionKeys()
             ).first().toSet()
-        // A playlist that holds a song without an approved artist is hidden whole, so its cover never shows one.
+        // Songs without an approved artist are left out of each playlist's cover and count; a playlist with none approved is hidden.
         val approvalSnapshot = BlockedContent.snapshot()
-        val playlistsWithUnapprovedSongs =
+        val playlistApproval =
             dao
                 .playlistSongArtists(playlistEntities.map { it.id })
                 .groupBy { it.playlistId }
-                .filterValues { rows ->
-                    rows.groupBy { it.songId }.values.any { song -> approvalSnapshot.isOutsideApprovedArtistIds(song.map { it.artistId }) }
-                }.keys
+                .mapValues { (_, rows) ->
+                    val songs = rows.groupBy { it.songId }.values
+                    val approved =
+                        songs.filter { song ->
+                            // A song with no known artist is kept; otherwise one approved artist is enough.
+                            song.none { it.artistId != null } ||
+                                song.any { it.artistId != null && !approvalSnapshot.isOutsideApprovedArtistIds(listOf(it.artistId)) }
+                        }
+                    PlaylistApproval(
+                        approvedCount = approved.size,
+                        unapprovedCount = songs.size - approved.size,
+                        covers = approved.mapNotNull { it.first().thumbnailUrl?.takeIf(String::isNotBlank) }.distinct().take(4),
+                    )
+                }
         val playlistStats =
             playlistEntities
                 .takeIf { it.isNotEmpty() }
                 ?.let { dao.playlistLibraryStats(it.map(PlaylistEntity::id)) }
                 .orEmpty()
                 .associateBy { it.playlistId }
-        val previews =
-            playlistEntities
-                // Owned playlists (local or synced) get a collage; saved playlists from others keep a neutral cover.
-                .filter { it.isLocal || it.browseId == null || it.isEditable }
-                .map { it.id }
-                .let { dao.playlistPreviewThumbnails(it) }
-                .groupBy({ it.playlistId }, { it.thumbnailUrl })
         val playlists =
-            playlistEntities.filter { it.id !in playlistsWithUnapprovedSongs }.map { entity ->
+            playlistEntities.filterNot { entity -> playlistApproval[entity.id]?.let { it.unapprovedCount > 0 && it.approvedCount == 0 } == true }.map { entity ->
                 val stats = playlistStats[entity.id]
+                val approval = playlistApproval[entity.id]
+                val hasUnapproved = (approval?.unapprovedCount ?: 0) > 0
                 PlaylistItem(
                     id = entity.browseId ?: entity.id,
                     isDownloaded = "playlist:${entity.browseId ?: entity.id}" in downloadedKeys,
                     title = entity.name,
-                    thumbnail = entity.customThumbnailUrl ?: entity.thumbnailUrl,
+                    thumbnail =
+                        entity.customThumbnailUrl
+                            ?: when {
+                                hasUnapproved -> approval?.covers?.firstOrNull()
+                                // A remote playlist with no known songs only has its source cover, which may show an unapproved artist.
+                                approval == null && !entity.isLocal && entity.browseId != null -> null
+                                else -> entity.thumbnailUrl
+                            },
                     author = if (entity.isLocal || entity.browseId == null) "You" else null,
                     songCount =
-                        if (entity.isLocal || entity.browseId == null) {
+                        if (hasUnapproved) {
+                            approval?.approvedCount?.toString()
+                        } else if (entity.isLocal || entity.browseId == null) {
                             stats?.songCount?.toString()
                         } else {
                             (
@@ -750,8 +765,7 @@ class LibraryViewModel(
                     isEditable = entity.isEditable,
                     description = entity.description,
                     isLocal = entity.isLocal || entity.browseId == null,
-                    artworkThumbnails =
-                        previews[entity.id].orEmpty(),
+                    artworkThumbnails = approval?.covers.orEmpty(),
                     customThumbnail = entity.customThumbnailUrl,
                 )
             }
@@ -1045,3 +1059,10 @@ internal suspend fun contentMatchedSongs(
         val escapedTerm = term.replace("!", "!!").replace("%", "!%").replace("_", "!_")
         database.dao().contentMatchedSongs(escapedTerm, LIBRARY_SEARCH_PAGE_SIZE, offset, descending).map { it.toSongItem() }
     }
+
+// Per-playlist result of checking its songs against the approved artists.
+private data class PlaylistApproval(
+    val approvedCount: Int,
+    val unapprovedCount: Int,
+    val covers: List<String>,
+)
