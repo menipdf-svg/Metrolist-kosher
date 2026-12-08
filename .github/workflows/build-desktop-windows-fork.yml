@@ -101,7 +101,7 @@ jobs:
 
           const (
               TargetVersion = "$version"
-              ReleaseTag = "v$version"
+              ReleaseTag = "windows-v$version"
               DesktopAssetName = "k-tune-desktop-windows.zip"
               RepositoryOwner = "super-atar"
               RepositoryName = "k-tune"

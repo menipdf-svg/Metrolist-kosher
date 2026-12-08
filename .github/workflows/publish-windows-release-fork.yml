@@ -1,0 +1,64 @@
+name: Publish Windows release (fork)
+
+# Publishes a finished Build Windows (fork) run as its own release, separate from the Android one.
+# The tag windows-v<version> never matches the app updaters' version pattern, so Android ignores it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows_run_id:
+        description: Run id of a Build Windows (fork) run with windows-portable and windows-installer artifacts
+        required: true
+        type: string
+      notes:
+        description: Release notes
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download builds
+        shell: bash
+        env:
+          WINDOWS_RUN: ${{ inputs.windows_run_id }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mkdir -p dl-zip dl-exe release
+          gh run download "$WINDOWS_RUN" --repo "$GITHUB_REPOSITORY" -n windows-portable -D dl-zip
+          gh run download "$WINDOWS_RUN" --repo "$GITHUB_REPOSITORY" -n windows-installer -D dl-exe
+          test -f dl-zip/k-tune-desktop-windows.zip
+          installer="dl-exe/k-tune-installer-windows-x64-$version.exe"
+          test -f "$installer"
+          cp dl-zip/k-tune-desktop-windows.zip "$installer" release/
+          ls -l release
+
+      - name: Create release
+        shell: bash
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          tag="windows-v$VERSION"
+          # --latest=false keeps the Android release as the repository's latest.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "K-tune for Windows $VERSION" \
+              --notes "${NOTES:-K-tune for Windows $VERSION}" --latest=false
+          fi
