@@ -1,0 +1,63 @@
+name: Publish macOS release (fork)
+
+# Attaches the DMGs of a finished Build macOS DMG (fork) run to the release of the current appVersion.
+# The desktop updater looks for them on the v<version> release, so they go there and not on a separate tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mac_run_id:
+        description: Run id of a Build macOS DMG (fork) run with macos-arm64 and macos-x64 artifacts
+        required: true
+        type: string
+      notes:
+        description: Release notes, used only when the release does not exist yet
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download builds
+        shell: bash
+        env:
+          MAC_RUN: ${{ inputs.mac_run_id }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          mkdir -p release
+          for arch in arm64 x64; do
+            mkdir -p "mac-$arch"
+            gh run download "$MAC_RUN" --repo "$GITHUB_REPOSITORY" -n "macos-$arch" -D "mac-$arch"
+            dmg="mac-$arch/ytkosher-macos-$arch-$version.dmg"
+            test -f "$dmg"
+            cp "$dmg" release/
+          done
+          ls -l release
+
+      - name: Attach to release
+        shell: bash
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "K-tune $VERSION" --notes "${NOTES:-K-tune $VERSION}"
+          fi
