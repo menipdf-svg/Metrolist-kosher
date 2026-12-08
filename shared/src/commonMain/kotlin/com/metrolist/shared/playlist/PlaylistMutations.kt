@@ -11,6 +11,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -586,8 +587,24 @@ suspend fun createStoredPlaylist(
     playlistMutation {
         val normalizedName = name.trim()
         require(normalizedName.isNotEmpty())
-        // New playlists stay local: account playlists may hold songs of unapproved artists and are not shown in the library.
-        createStoredLocalPlaylist(database, normalizedName).getOrThrow().id
+        if (!repository.canManagePlaylists()) {
+            return@playlistMutation createStoredLocalPlaylist(database, normalizedName).getOrThrow().id
+        }
+        val playlistId = repository.createPlaylist(normalizedName).getOrThrow()
+        Settings.shared.markAppCreatedPlaylist(playlistId)
+        val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
+        database.dao().insert(
+            PlaylistEntity(
+                name = normalizedName,
+                browseId = playlistId.removePrefix("VL"),
+                createdAt = now,
+                lastUpdateTime = now,
+                bookmarkedAt = now,
+                isEditable = true,
+                isAutoSync = true,
+            ),
+        )
+        playlistId
     }
 
 suspend fun createStoredLocalPlaylist(

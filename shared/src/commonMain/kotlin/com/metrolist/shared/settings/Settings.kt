@@ -721,6 +721,17 @@ class Settings(
     // Listen Together stays off: a shared room could play songs of unapproved artists.
     val listenTogetherEnabled: Boolean get() = false
     var listenTogetherDesktopSession by preference("")
+    var appCreatedPlaylistIds by preference("")
+
+    // Account playlists created or imported in this app; only these are shown next to local playlists.
+    fun markAppCreatedPlaylist(playlistId: String) {
+        val id = playlistId.removePrefix("VL")
+        val ids = appCreatedPlaylistIds.split(',').filter(String::isNotBlank)
+        if (id !in ids) appCreatedPlaylistIds = (ids + id).joinToString(",")
+    }
+
+    fun isAppCreatedPlaylist(playlistId: String): Boolean =
+        playlistId.removePrefix("VL") in appCreatedPlaylistIds.split(',')
     var listenTogetherUsername by preference("")
     var listenTogetherServerUrl by preference(DEFAULT_LISTEN_TOGETHER_SERVER_URL)
     var listenTogetherCustomServers by preference("")

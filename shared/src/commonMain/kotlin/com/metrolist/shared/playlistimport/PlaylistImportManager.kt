@@ -131,7 +131,7 @@ class PlaylistImportManager(
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         val songs = matches.map { it.second }
-        val result = importVerbose(name, songs, localOnly(destination), sourceYouTubePlaylistId, coverUrl, onProgress)
+        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, onProgress)
         val playlist = result.getOrNull()?.playlist ?: (result.exceptionOrNull() as? IncompleteImportException)?.playlist
         if (provider != null && playlist != null) {
             val importedIds = database.dao().playlistSongMaps(playlist.id, 0).mapTo(mutableSetOf()) { it.songId }
@@ -177,7 +177,7 @@ class PlaylistImportManager(
         songs: List<SongItem>,
         destination: Destination,
         onProgress: (imported: Int, total: Int) -> Unit = { _, _ -> },
-    ): Result<ImportResult> = importVerbose(name, songs, localOnly(destination)) { imp, tot, _ -> onProgress(imp, tot) }
+    ): Result<ImportResult> = importVerbose(name, songs, destination) { imp, tot, _ -> onProgress(imp, tot) }
 
     suspend fun importVerbose(
         name: String,
@@ -281,6 +281,7 @@ class PlaylistImportManager(
 
                     Destination.NewSynced -> {
                         val remoteId = repository.createPlaylist(name).getOrThrow().removePrefix("VL")
+                        Settings.shared.markAppCreatedPlaylist(remoteId)
                         createdRemotePlaylistId = remoteId
                         PlaylistEntity(
                             name = name.trim(),
@@ -589,9 +590,6 @@ class PlaylistImportManager(
             dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
         }
     }
-
-    // Account playlists are not used: imports always go to a local playlist.
-    private fun localOnly(destination: Destination): Destination = if (destination == Destination.NewSynced) Destination.NewLocal else destination
 
     sealed interface Destination {
         data object NewLocal : Destination

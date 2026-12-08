@@ -6,6 +6,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItemKey
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.LibrarySortType
 import com.metrolist.shared.ui.screens.prepareLibraryItems
@@ -45,8 +46,8 @@ class LibraryPresentation(
                     BlockedContent
                         .filterItems(input.items, blockedContent)
                         .filterNot { item ->
-                            // Only playlists created or imported in the app (local) stay; account playlists are hidden.
-                            if (item is PlaylistItem) !item.isLocal else blockedContent.isHiddenFromSearch(item)
+                            // Only playlists created or imported in the app stay; other account playlists are hidden.
+                            if (item is PlaylistItem) !item.isLocal && !Settings.shared.isAppCreatedPlaylist(item.id) else blockedContent.isHiddenFromSearch(item)
                         },
                     input.filter,
                     input.hiddenItemKeys,
