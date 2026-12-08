@@ -45,8 +45,8 @@ class LibraryPresentation(
                     BlockedContent
                         .filterItems(input.items, blockedContent)
                         .filterNot { item ->
-                            // Playlists the user owns stay (they are created or imported in the app); saved ones from others are hidden.
-                            if (item is PlaylistItem) !item.isLocal && !item.isEditable else blockedContent.isHiddenFromSearch(item)
+                            // Only playlists created or imported in the app (local) stay; account playlists are hidden.
+                            if (item is PlaylistItem) !item.isLocal else blockedContent.isHiddenFromSearch(item)
                         },
                     input.filter,
                     input.hiddenItemKeys,

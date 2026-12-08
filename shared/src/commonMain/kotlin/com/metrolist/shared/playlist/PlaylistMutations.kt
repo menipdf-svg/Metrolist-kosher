@@ -586,23 +586,8 @@ suspend fun createStoredPlaylist(
     playlistMutation {
         val normalizedName = name.trim()
         require(normalizedName.isNotEmpty())
-        if (!repository.canManagePlaylists()) {
-            return@playlistMutation createStoredLocalPlaylist(database, normalizedName).getOrThrow().id
-        }
-        val playlistId = repository.createPlaylist(normalizedName).getOrThrow()
-        val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
-        database.dao().insert(
-            PlaylistEntity(
-                name = normalizedName,
-                browseId = playlistId.removePrefix("VL"),
-                createdAt = now,
-                lastUpdateTime = now,
-                bookmarkedAt = now,
-                isEditable = true,
-                isAutoSync = true,
-            ),
-        )
-        playlistId
+        // New playlists stay local: account playlists may hold songs of unapproved artists and are not shown in the library.
+        createStoredLocalPlaylist(database, normalizedName).getOrThrow().id
     }
 
 suspend fun createStoredLocalPlaylist(
