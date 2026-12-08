@@ -263,6 +263,7 @@ class PlaylistImportManager(
                 }
             }
 
+            // The source cover is ignored: it may show an unapproved artist. Covers come from the imported (approved) songs.
             val firstThumbnail = importSongs.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail
             val playlist =
                 when (destination) {
@@ -273,8 +274,7 @@ class PlaylistImportManager(
                             bookmarkedAt = now,
                             createdAt = now,
                             lastUpdateTime = now,
-                            thumbnailUrl = coverUrl?.takeIf(String::isNotBlank) ?: firstThumbnail,
-                            customThumbnailUrl = coverUrl?.takeIf(String::isNotBlank),
+                            thumbnailUrl = firstThumbnail,
                             remoteSongCount = importSongs.size,
                         )
                     }
@@ -291,8 +291,7 @@ class PlaylistImportManager(
                             isEditable = true,
                             isAutoSync = true,
                             isLocal = false,
-                            thumbnailUrl = coverUrl?.takeIf(String::isNotBlank) ?: firstThumbnail,
-                            customThumbnailUrl = coverUrl?.takeIf(String::isNotBlank),
+                            thumbnailUrl = firstThumbnail,
                             remoteSongCount = importSongs.size,
                         )
                     }
