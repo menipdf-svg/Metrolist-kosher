@@ -10,6 +10,10 @@ on:
         description: Run id of a Build Android run that uploaded the android-build artifact
         required: true
         type: string
+      novideo_run_id:
+        description: Run id of a Build Android run made with no_video, attached as k-tune-novideo.apk (optional)
+        required: false
+        type: string
       mac_arm64_run_id:
         description: Run id of a Build macOS DMG (fork) run with a macos-arm64 artifact (optional)
         required: false
@@ -42,6 +46,7 @@ jobs:
         shell: bash
         env:
           ANDROID_RUN: ${{ inputs.android_run_id }}
+          NOVIDEO_RUN: ${{ inputs.novideo_run_id }}
           MAC_ARM64_RUN: ${{ inputs.mac_arm64_run_id }}
           MAC_X64_RUN: ${{ inputs.mac_x64_run_id }}
         run: |
@@ -59,6 +64,19 @@ jobs:
           if [ -z "$chosen" ] && [ "${#apks[@]}" -eq 1 ]; then chosen="${apks[0]}"; fi
           if [ -z "$chosen" ]; then echo "Cannot pick one APK from: ${apks[*]}" >&2; exit 1; fi
           cp "$chosen" release/k-tune.apk
+          if [ -n "$NOVIDEO_RUN" ]; then
+            mkdir -p novideo
+            gh run download "$NOVIDEO_RUN" --repo "$GITHUB_REPOSITORY" -n android-build -D novideo
+            mapfile -t nv_apks < <(find novideo -name '*.apk' | sort)
+            test "${#nv_apks[@]}" -gt 0
+            nv_chosen=""
+            for apk in "${nv_apks[@]}"; do
+              case "$apk" in *universal*) nv_chosen="$apk" ;; esac
+            done
+            if [ -z "$nv_chosen" ] && [ "${#nv_apks[@]}" -eq 1 ]; then nv_chosen="${nv_apks[0]}"; fi
+            if [ -z "$nv_chosen" ]; then echo "Cannot pick one no-video APK from: ${nv_apks[*]}" >&2; exit 1; fi
+            cp "$nv_chosen" release/k-tune-novideo.apk
+          fi
           for arch in arm64 x64; do
             if [ "$arch" = arm64 ]; then run="$MAC_ARM64_RUN"; else run="$MAC_X64_RUN"; fi
             if [ -n "$run" ]; then

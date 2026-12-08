@@ -73,6 +73,7 @@ import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServer
 import com.metrolist.shared.settings.ApprovedArtistsRemote
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.VideoEdition
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -171,6 +172,7 @@ class App :
         Timber.plant(AppFailureTree())
         instance = this
         AndroidContextProvider.applicationContext = applicationContext
+        VideoEdition.noVideo = BuildConfig.NO_VIDEO
         ApprovedArtistsRemote.builtInUrl = BuildConfig.APPROVED_ARTISTS_LIST_URL
         val processName = currentProcessName()
         if (processName == packageName) {

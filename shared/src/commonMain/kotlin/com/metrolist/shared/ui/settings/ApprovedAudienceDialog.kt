@@ -21,11 +21,12 @@ import com.metrolist.shared.generated.resources.video_choice_with_clips
 import com.metrolist.shared.settings.ApprovedAudience
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.VideoEdition
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Asks on first launch which artists to approve, then whether to show only music or also video clips. Both choices are final.
- * Neither dialog can be dismissed without choosing.
+ * Neither dialog can be dismissed without choosing. The no-video edition never asks about video.
  */
 @Composable
 fun ApprovedAudienceDialog() {
@@ -65,7 +66,7 @@ fun ApprovedAudienceDialog() {
                 }
             },
         )
-    } else if (!videoChoiceMade) {
+    } else if (!videoChoiceMade && !VideoEdition.noVideo) {
         AlertDialog(
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),

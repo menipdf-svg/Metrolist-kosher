@@ -8,6 +8,10 @@ on:
         type: choice
         options: [release, debug]
         default: release
+      no_video:
+        description: Build the no-video edition
+        type: boolean
+        default: false
 
 concurrency:
   # Dispatched APK builds get their own group so pushes to main cannot cancel them.
@@ -22,6 +26,7 @@ jobs:
       contents: read
     with:
       variant: ${{ inputs.variant || 'debug' }}
+      no-video: ${{ inputs.no_video || false }}
       upload-artifact: ${{ github.event_name == 'workflow_dispatch' }}
       require-signing: ${{ inputs.variant == 'release' }}
       cache-read-only: ${{ github.event_name == 'pull_request' }}

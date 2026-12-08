@@ -338,7 +338,12 @@ class Settings(
     var lastResolvedContentLanguage by preference("")
     var hideExplicit by preference(false)
     var explicitOnly by preference(ExplicitOnlyKey, false)
-    var hideVideoSongs by preference(false)
+    private var storedHideVideoSongs by preference("hideVideoSongs", false)
+    var hideVideoSongs: Boolean
+        get() = VideoEdition.noVideo || storedHideVideoSongs
+        set(value) {
+            storedHideVideoSongs = value
+        }
     var hideNonMusicalVideos by preference(HideNonMusicalVideosKey, false)
     var hidePodcasts by preference(false)
     var hidePlaylistRecommendations by preference(HidePlaylistRecommendationsKey, false)
@@ -796,7 +801,12 @@ class Settings(
     var animatedArtworkCacheSize by preference(AnimatedArtworkCacheSizeKey, 2048)
 
     var musicVideoCacheJson by preference(MusicVideoCacheJsonKey, "{}")
-    var musicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true)
+    private var storedMusicVideoPlaybackEnabled by preference(MusicVideoPlaybackEnabledKey, true)
+    var musicVideoPlaybackEnabled: Boolean
+        get() = !VideoEdition.noVideo && storedMusicVideoPlaybackEnabled
+        set(value) {
+            storedMusicVideoPlaybackEnabled = value
+        }
     var musicVideoQuality by preference(MusicVideoQualityKey, MusicVideoQuality.AUTO)
     var youtubeCanvasQuality by preference(YouTubeCanvasQualityKey, MusicVideoQuality.P480)
     var youtubeCanvasMode by preference(YouTubeCanvasModeKey, YouTubeCanvasMode.SHORT_CLIPS)

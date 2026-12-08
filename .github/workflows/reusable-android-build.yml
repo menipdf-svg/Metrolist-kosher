@@ -18,6 +18,11 @@ on:
         required: false
         default: debug
         type: string
+      no-video:
+        description: Build the no-video edition, which blocks video for good
+        required: false
+        default: false
+        type: boolean
       upload-artifact:
         description: Upload the APK as a workflow artifact
         required: false
@@ -177,6 +182,7 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
+          ORG_GRADLE_PROJECT_ktuneNoVideo: ${{ inputs.no-video }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
