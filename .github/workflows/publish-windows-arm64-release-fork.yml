@@ -1,0 +1,40 @@
+name: Publish Windows ARM64 release (fork)
+
+# Attaches a finished Build Windows ARM64 (fork) run to the release v<version> that already holds the other files.
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows_arm64_run_id:
+        description: Run id of a Build Windows ARM64 (fork) run with the windows-portable-arm64 artifact
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Attach ARM64 ZIP
+        shell: bash
+        env:
+          ARM_RUN: ${{ inputs.windows_arm64_run_id }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          tag="v$version"
+          mkdir -p dl
+          gh run download "$ARM_RUN" --repo "$GITHUB_REPOSITORY" -n windows-portable-arm64 -D dl
+          test -f dl/k-tune-desktop-windows-arm64.zip
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null
+          gh release upload "$tag" dl/k-tune-desktop-windows-arm64.zip --clobber --repo "$GITHUB_REPOSITORY"
