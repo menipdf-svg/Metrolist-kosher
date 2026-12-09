@@ -66,9 +66,10 @@ jobs:
           if-no-files-found: error
 
   installer:
-    name: x64 installer EXE
+    name: x64 offline installer EXE
+    needs: package
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -77,58 +78,47 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out pinned MetrolistManager
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Download portable ZIP
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          repository: MetrolistGroup/MetrolistManager
-          ref: 18d2846bcc95847f08ea969d707222c1566d9f65
-          path: manager-source
-          persist-credentials: false
+          name: windows-portable
+          path: portable
 
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: manager-source/go.mod
-          cache-dependency-path: manager-source/go.sum
-
-      - name: Generate release-bound manager config
+      - name: Extract portable app
         shell: pwsh
         run: |
           $version = (Select-String -Path gradle.properties -Pattern '^appVersion=(.+)$').Matches[0].Groups[1].Value.Trim()
           "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          $config = @"
-          package buildconfig
+          Expand-Archive -Path portable/k-tune-desktop-windows.zip -DestinationPath portable/app -Force
+          if (-not (Test-Path portable/app/Metrolist.exe)) { throw "Portable ZIP does not contain Metrolist.exe at its root" }
 
-          const (
-              TargetVersion = "$version"
-              ReleaseTag = "v$version"
-              DesktopAssetName = "k-tune-desktop-windows.zip"
-              RepositoryOwner = "super-atar"
-              RepositoryName = "k-tune"
-          )
-          "@
-          Set-Content -Path "manager-source/internal/buildconfig/config.go" -Value $config -Encoding utf8
-
-      - name: Embed Windows resources
-        working-directory: manager-source
-        shell: pwsh
-        run: >-
-          go run github.com/akavel/rsrc@v0.10.2
-          -arch amd64
-          -manifest MetrolistManager.exe.manifest
-          -ico ../desktopApp/src/desktopMain/resources/logo.ico
-          -o rsrc_windows_amd64.syso
-
-      - name: Build installer
-        working-directory: manager-source
+      - name: Install Inno Setup
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          go build -trimpath -ldflags "-s -w -H=windowsgui" -o "dist/k-tune-installer-windows-x64-$env:APP_VERSION.exe" .
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup install failed with exit code $LASTEXITCODE" }
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build offline installer
+        shell: pwsh
+        run: |
+          $source = (Resolve-Path portable/app).Path
+          $output = Join-Path $PWD "dist"
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          & $env:ISCC "/DAppVersion=$env:APP_VERSION" "/DSourceDir=$source" "/DOutputDir=$output" packaging/windows/k-tune.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $installer = Get-Item "dist/k-tune-installer-windows-x64-$env:APP_VERSION.exe"
+          # The app alone is well over 100 MB; a small file means the payload is missing.
+          if ($installer.Length -lt 50MB) { throw "Installer is only $($installer.Length) bytes; the app was not bundled" }
+          Write-Host "Installer size: $([math]::Round($installer.Length / 1MB)) MB"
 
       - name: Upload installer
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-installer
-          path: manager-source/dist/k-tune-installer-windows-x64-*.exe
+          path: dist/k-tune-installer-windows-x64-*.exe
           if-no-files-found: error
