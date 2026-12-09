@@ -713,7 +713,7 @@ private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
 private const val CACHE_SOURCE = "github-releases-kosher-v1"
 private val PREFERRED_APK_NAMES =
     if (BuildConfig.NO_VIDEO) {
-        listOf("k-tune-novideo.apk")
+        listOf("k-tune-novideo-universal.apk", "k-tune-novideo.apk")
     } else {
         listOf(
             "k-tune.apk",
