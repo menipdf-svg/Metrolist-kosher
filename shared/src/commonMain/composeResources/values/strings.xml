@@ -3422,7 +3422,7 @@
     <!-- Translators: Heading for share in the crash reporting. -->
     <string name="crash_share_title" translatable="false">Share crash report</string>
     <!-- Translators: Label for report subject in the crash reporting. -->
-    <string name="crash_report_subject" translatable="false">Metrolist crash report</string>
+    <string name="crash_report_subject" translatable="false">K-tune crash report</string>
     <!-- Translators: Label for no log in the crash reporting. -->
     <string name="crash_no_log" translatable="false">No crash log available</string>
 
@@ -4417,7 +4417,7 @@
     <!-- Translators: Imperative action label for sign in before spotify import; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about unknown; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for filename in the Backup & Restore. -->
-    <string name="backup_filename_prefix" translatable="false">metrolist-backup</string>
+    <string name="backup_filename_prefix" translatable="false">k-tune-backup</string>
     <!-- Translators: Imperative action label for create backup countdown in the Backup & Restore. %1$d is the seconds remaining before backup creation. -->
     <string name="create_backup_countdown">Create backup (%1$d)</string>
 

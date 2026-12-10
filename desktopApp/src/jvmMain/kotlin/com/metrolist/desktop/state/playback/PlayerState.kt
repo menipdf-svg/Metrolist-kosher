@@ -2290,14 +2290,21 @@ object PlayerState {
         if (!isCurrentPlaybackTransition(generation) || queue.items.value.isNotEmpty()) return
         val restoreQueue = state.queue
         queue.restore(restoreQueue)
+        // Songs persisted before they were blocked (or before the artist lists changed) must not come back.
+        val blocked = BlockedContent.snapshot()
+        val restored = queue.items.value
+        val currentSurvives = restored.getOrNull(queue.currentIndex.value)?.let { !blocked.isBlocked(it) } == true
+        queue.removeAt(restored.indices.filterTo(mutableSetOf()) { blocked.isBlocked(restored[it]) })
+        if (queue.items.value.isEmpty()) return
         shuffleEnabled = restoreQueue.isShuffled
         localRepeatMode = state.repeatMode
         syncSession.setPersistedQueueFlags(state.finite, state.explicitRadioQueue, state.recommendationsLocked, state.title)
         radio.syncQueue()
         updateCurrentTrack(queue.currentItem(), startArtworkFetch = true)
 
-        pendingResumePosition = queue.currentItem()?.id?.let { it to state.positionMs.coerceAtLeast(0L) }
-        playbackPosition.value = state.positionMs.coerceAtLeast(0L)
+        val restoredPositionMs = if (currentSurvives) state.positionMs.coerceAtLeast(0L) else 0L
+        pendingResumePosition = queue.currentItem()?.id?.let { it to restoredPositionMs }
+        playbackPosition.value = restoredPositionMs
         playbackDuration.value = (queue.currentItem()?.duration ?: 0L) * 1000L
         progress = if (playbackDuration.value > 0) playbackPosition.value.toFloat() / playbackDuration.value else 0f
         val restoredSeed = queue.items.value.singleOrNull()

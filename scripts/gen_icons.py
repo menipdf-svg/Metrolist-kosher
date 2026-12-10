@@ -13,8 +13,11 @@ Inputs  (from desktopApp/src/desktopMain/resources/):
 
 Outputs (written to the same resources directory):
   logo.png  — 512×512 coloured circle + white M  (Linux .deb / .rpm / AppImage)
-  logo.ico  — multi-size ICO                      (Windows .msi)
-  logo.icns — macOS icon bundle via iconutil       (macOS .dmg, macOS only)
+  logo.ico  — committed K-tune ICO (7 sizes), kept as is on Windows
+  logo.icns — committed K-tune macOS icon, kept as is on macOS
+
+On Windows, logo.png (window, tray and app identity icon) is derived from the committed
+K-tune artwork inside logo.icns so every Windows surface shows the same icon as macOS.
 """
 
 import os
@@ -29,8 +32,6 @@ REPO_ROOT = Path(__file__).parent.parent
 RESOURCES = REPO_ROOT / "desktopApp" / "src" / "desktopMain" / "resources"
 
 ICON_COLOR = (0x00, 0x00, 0x00, 255)
-
-ICO_SIZES = [16, 32, 48, 64, 128, 256]
 
 # Cache the source logo before generated icons overwrite it.
 _original_png_bytes: bytes = (RESOURCES / "logo.png").read_bytes()
@@ -84,15 +85,24 @@ def write_linux_png():
     print(f"  logo.png  -> {out}")
 
 
-def write_windows_ico():
-    base = make_icon(256)
-    out = RESOURCES / "logo.ico"
-    base.save(
-        str(out),
-        format="ICO",
-        sizes=[(s, s) for s in ICO_SIZES],
-    )
-    print(f"  logo.ico  -> {out}")
+def ktune_artwork(size: int) -> "Image.Image":
+    """The K-tune icon (black rounded square, orange waveform) from logo.icns, trimmed to its visible bounds."""
+    from PIL import Image
+
+    # Pillow's ICNS reader returns the largest embedded PNG by default.
+    with Image.open(RESOURCES / "logo.icns") as icns:
+        artwork = icns.convert("RGBA")
+    bounds = artwork.getchannel("A").getbbox()
+    if bounds is not None:
+        artwork = artwork.crop(bounds)
+    return artwork.resize((size, size), Image.LANCZOS)
+
+
+def write_windows_png():
+    """logo.png is the Windows window, tray and app identity icon; use the K-tune artwork."""
+    out = RESOURCES / "logo.png"
+    ktune_artwork(512).save(str(out), "PNG")
+    print(f"  logo.png  -> {out} (K-tune artwork)")
 
 
 def write_macos_icns():
@@ -134,11 +144,14 @@ def main():
     os_name = platform.system()
     print(f"Generating installer icons (platform={os_name})...")
 
-    write_linux_png()
-
     if os_name == "Windows":
-        write_windows_ico()
-    elif os_name == "Darwin":
+        # The committed logo.ico already holds the K-tune icon, so it is not regenerated here.
+        write_windows_png()
+        print("  logo.ico  -> keeping the committed K-tune icon")
+    else:
+        write_linux_png()
+
+    if os_name == "Darwin":
         # The macOS icon is a committed K-tune artwork, so it is not regenerated here.
         print("  logo.icns -> keeping the committed K-tune icon")
 

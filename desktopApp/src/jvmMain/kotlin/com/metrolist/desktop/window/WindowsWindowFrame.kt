@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -49,6 +50,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,6 +61,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.FontLoadResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.FrameWindowScope
@@ -590,77 +593,23 @@ fun FrameWindowScope.WindowsWindowFrame(
             {},
             ::windowsToggleFullscreen,
         )
-        if (PlayerState.isExpanded) {
-            CaptionButton(
-                onClick = {
-                    if (PlayerState.isFullscreen) {
-                        windowsToggleFullscreen()
-                    } else if (UiState.showVideoFullscreen) {
-                        UiState.showVideoFullscreen = false
-                    } else {
-                        PlayerState.exitExpanded()
-                    }
-                },
-                slightlyBigger = true,
-                modifier =
-                    Modifier.onGloballyPositioned { captionHitTest.backButton = it.boundsInWindow() }.pointerInput(Unit) {
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                when (event.type) {
-                                    PointerEventType.Enter -> {
-                                        hoveringFullscreen.value = true
-                                    }
-
-                                    PointerEventType.Exit -> {
-                                        hoveringFullscreen.value = false
-                                    }
-                                }
-                            }
+        // Windows draws caption buttons at the physical right edge in every language, and the reserved inset is
+        // physical too, so this chrome stays LTR while the app content below keeps its own layout direction.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            if (PlayerState.isExpanded) {
+                CaptionButton(
+                    onClick = {
+                        if (PlayerState.isFullscreen) {
+                            windowsToggleFullscreen()
+                        } else if (UiState.showVideoFullscreen) {
+                            UiState.showVideoFullscreen = false
+                        } else {
+                            PlayerState.exitExpanded()
                         }
                     },
-                icon = CaptionButtonIcon.ArrowLeft,
-                isActive = true,
-                darkTheme = darkTheme,
-                isCloseButton = false,
-            )
-        }
-        val offsetCondition = remember { mutableStateOf(false) }
-        val offset = animateDpAsState(if (offsetCondition.value) -captionHeight else 0.dp)
-        LaunchedEffect(PlayerState.isFullscreen && !hoveringFullscreen.value) {
-            if (PlayerState.isFullscreen && !hoveringFullscreen.value) {
-                delay(1000.milliseconds)
-                offsetCondition.value = true
-            } else {
-                offsetCondition.value = false
-            }
-        }
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .height(captionHeight)
-                    .offset(x = 0.dp, y = offset.value)
-                    .zIndex(99999f)
-                    .onGloballyPositioned { captionHitTest.captionBar = it.boundsInWindow() },
-        ) {
-            Spacer(modifier = Modifier.weight(1f))
-            CaptionButtonRow(
-                windowHandle = procedure.windowHandle,
-                state = state,
-                isMaximize = state.placement == WindowPlacement.Maximized,
-                isActive = procedure.isWindowActive,
-                darkTheme = darkTheme,
-                accentColor = procedure.windowFrameColor,
-                frameColorEnabled = procedure.isWindowFrameAccentColorEnabled,
-                onCloseRequest = onCloseRequest,
-                modifier =
-                    Modifier
-                        .align(Alignment.Top)
-                        .onSizeChanged {
-                            contentPaddingInset.insets = WindowInsets(right = it.width, top = it.height)
-                        }.pointerInput(Unit) {
+                    slightlyBigger = true,
+                    modifier =
+                        Modifier.onGloballyPositioned { captionHitTest.backButton = it.boundsInWindow() }.pointerInput(Unit) {
                             awaitPointerEventScope {
                                 while (true) {
                                     val event = awaitPointerEvent()
@@ -676,40 +625,98 @@ fun FrameWindowScope.WindowsWindowFrame(
                                 }
                             }
                         },
-                toggleFullscreen = { windowsToggleFullscreen() },
-                onMaximizeButtonRectUpdate = {
-                    captionHitTest.maximizeButton = it
-                },
-                onMinimizeButtonRectUpdate = {
-                    captionHitTest.minimizeButton = it
-                },
+                    icon = CaptionButtonIcon.ArrowLeft,
+                    isActive = true,
+                    darkTheme = darkTheme,
+                    isCloseButton = false,
+                )
+            }
+            val offsetCondition = remember { mutableStateOf(false) }
+            val offset = animateDpAsState(if (offsetCondition.value) -captionHeight else 0.dp)
+            LaunchedEffect(PlayerState.isFullscreen && !hoveringFullscreen.value) {
+                if (PlayerState.isFullscreen && !hoveringFullscreen.value) {
+                    delay(1000.milliseconds)
+                    offsetCondition.value = true
+                } else {
+                    offsetCondition.value = false
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .height(captionHeight)
+                        .offset(x = 0.dp, y = offset.value)
+                        .zIndex(99999f)
+                        .onGloballyPositioned { captionHitTest.captionBar = it.boundsInWindow() },
             ) {
-                captionHitTest.closeButton = it
-            }
-        }
-        if (PlayerState.isFullscreen) {
-            Box(
-                modifier =
-                    Modifier
-                        .height(4.dp)
-                        .fillMaxWidth()
-                        .pointerInput(Unit) {
-                            awaitPointerEventScope {
-                                while (true) {
-                                    val event = awaitPointerEvent()
-                                    when (event.type) {
-                                        PointerEventType.Enter -> {
-                                            hoveringFullscreen.value = true
-                                        }
+                Spacer(modifier = Modifier.weight(1f))
+                CaptionButtonRow(
+                    windowHandle = procedure.windowHandle,
+                    state = state,
+                    isMaximize = state.placement == WindowPlacement.Maximized,
+                    isActive = procedure.isWindowActive,
+                    darkTheme = darkTheme,
+                    accentColor = procedure.windowFrameColor,
+                    frameColorEnabled = procedure.isWindowFrameAccentColorEnabled,
+                    onCloseRequest = onCloseRequest,
+                    modifier =
+                        Modifier
+                            .align(Alignment.Top)
+                            .onSizeChanged {
+                                contentPaddingInset.insets = WindowInsets(right = it.width, top = it.height)
+                            }.pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        when (event.type) {
+                                            PointerEventType.Enter -> {
+                                                hoveringFullscreen.value = true
+                                            }
 
-                                        PointerEventType.Exit -> {
-                                            hoveringFullscreen.value = false
+                                            PointerEventType.Exit -> {
+                                                hoveringFullscreen.value = false
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        },
-            )
+                            },
+                    toggleFullscreen = { windowsToggleFullscreen() },
+                    onMaximizeButtonRectUpdate = {
+                        captionHitTest.maximizeButton = it
+                    },
+                    onMinimizeButtonRectUpdate = {
+                        captionHitTest.minimizeButton = it
+                    },
+                ) {
+                    captionHitTest.closeButton = it
+                }
+            }
+            if (PlayerState.isFullscreen) {
+                Box(
+                    modifier =
+                        Modifier
+                            .height(4.dp)
+                            .fillMaxWidth()
+                            .pointerInput(Unit) {
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        val event = awaitPointerEvent()
+                                        when (event.type) {
+                                            PointerEventType.Enter -> {
+                                                hoveringFullscreen.value = true
+                                            }
+
+                                            PointerEventType.Exit -> {
+                                                hoveringFullscreen.value = false
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                )
+            }
         }
     }
 }

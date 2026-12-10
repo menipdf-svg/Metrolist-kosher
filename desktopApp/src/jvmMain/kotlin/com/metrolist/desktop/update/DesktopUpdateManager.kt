@@ -148,14 +148,13 @@ object DesktopUpdateManager {
                     installOnMac(version, onLaunched)
                     return@runCatching
                 }
-                val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
+                val root = checkNotNull(installationRoot()) { "K-tune installation was not found" }.root
                 val release = getRelease("$API_BASE/releases/tags/v$version")
                 val errorMsg = getString(Res.string.update_not_published_stable)
                 check(release.tagName == "v$version" && release.canInstall(registeredInstallation = true)) { errorMsg }
-                val expectedName = "metrolist-installer-windows-x64-$version.exe"
                 val asset =
                     checkNotNull(release.installer) {
-                        "Release v$version does not contain $expectedName"
+                        "Release v$version does not contain ${release.installerAssetNames.first()}"
                     }
                 check(asset.state == "uploaded") { "The update manager is not ready" }
                 check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
@@ -292,9 +291,9 @@ object DesktopUpdateManager {
                 )
             val marker = json.decodeFromString<DesktopInstallMarker>(Files.readString(root.resolve("manager/install.json")))
             check(marker.schema == 1 && marker.appId == "com.metrolist.desktop" && marker.version == registeredVersion) {
-                "Metrolist installation metadata is invalid"
+                "K-tune installation metadata is invalid"
             }
-            check(Files.isRegularFile(root.resolve("app/Metrolist.exe"))) { "Metrolist installation is incomplete" }
+            check(Files.isRegularFile(root.resolve("app/Metrolist.exe"))) { "K-tune installation is incomplete" }
             check(
                 isRunningRegisteredDesktop(
                     root,
@@ -352,8 +351,12 @@ data class GitHubDesktopRelease(
                     asset.name.startsWith("ytkosher-macos-${desktopArchitecture()}-") &&
                     asset.name.endsWith(".dmg")
             }
+
+    /** The fork name comes first; the upstream name is kept so releases published under it still install. */
+    val installerAssetNames: List<String>
+        get() = listOf("k-tune-installer-windows-x64-$version.exe", "metrolist-installer-windows-x64-$version.exe")
     val installer: GitHubDesktopAsset?
-        get() = assets.singleOrNull { it.name == "metrolist-installer-windows-x64-$version.exe" }
+        get() = assets.singleOrNull { it.name in installerAssetNames }
     val url: String get() =
         nightlyAsset?.takeIf { isNightly }?.downloadUrl
             ?: "https://github.com/super-atar/k-tune/releases/tag/$tagName"
