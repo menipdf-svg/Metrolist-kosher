@@ -10,8 +10,11 @@ exits. Any failure is fatal so a build never ships an unpatched or damaged launc
 Usage: set_windows_version_info.py FILE KEY=VALUE [KEY=VALUE ...]
 """
 
+import os
+import stat
 import struct
 import sys
+import time
 
 RT_VERSION = 16
 STRING_TABLE_KEYS_REQUIRED = ("ProductName", "FileDescription")
@@ -286,8 +289,20 @@ def main(argv):
     except PatchError as error:
         print("set_windows_version_info: %s: %s" % (path, error), file=sys.stderr)
         return 1
-    with open(path, "wb") as handle:
-        handle.write(data)
+    # jpackage can leave the launcher read-only, and antivirus may briefly hold it open, so clear the attribute
+    # and retry a few times before giving up.
+    original_mode = os.stat(path).st_mode
+    os.chmod(path, original_mode | stat.S_IWRITE)
+    for attempt in range(5):
+        try:
+            with open(path, "r+b") as handle:
+                handle.write(data)
+            break
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(1.0)
+    os.chmod(path, original_mode)
     for table_key, values in tables:
         print("%s: %s" % (path, table_key))
         for key in sorted(values):
