@@ -86,6 +86,17 @@ jobs:
           path: manager-source
           persist-credentials: false
 
+      - name: Apply K-tune branding to the manager
+        working-directory: manager-source
+        shell: pwsh
+        run: |
+          # Only user-visible names change (window titles, shortcuts, uninstall entry); file names, registry keys
+          # and process names stay as they are so existing installations and the in-app updater keep working.
+          git apply --check --ignore-whitespace ../packaging/manager-k-tune-branding.patch
+          if ($LASTEXITCODE -ne 0) { throw "The K-tune branding patch no longer applies to the pinned manager" }
+          git apply --ignore-whitespace ../packaging/manager-k-tune-branding.patch
+          if ($LASTEXITCODE -ne 0) { throw "Applying the K-tune branding patch failed" }
+
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:

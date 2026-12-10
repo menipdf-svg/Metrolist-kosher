@@ -1,0 +1,478 @@
+diff --git a/MetrolistManager.exe.manifest b/MetrolistManager.exe.manifest
+index c70f7fe..b6a62ed 100644
+--- a/MetrolistManager.exe.manifest
++++ b/MetrolistManager.exe.manifest
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+   <assemblyIdentity name="MetrolistGroup.MetrolistManager" processorArchitecture="amd64" type="win32" version="1.0.0.0"/>
+-  <description>Metrolist Desktop installer and updater</description>
++  <description>K-tune installer and updater</description>
+   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+     <security>
+       <requestedPrivileges>
+diff --git a/internal/operation/operation.go b/internal/operation/operation.go
+index 27ae312..14a5583 100644
+--- a/internal/operation/operation.go
++++ b/internal/operation/operation.go
+@@ -16,12 +16,12 @@ type Stage string
+ 
+ const (
+ 	StageResolving   Stage = "Finding release"
+-	StageDownloading Stage = "Downloading Metrolist Desktop"
+-	StageVerifying   Stage = "Verifying Metrolist Desktop"
+-	StageWaiting     Stage = "Waiting for Metrolist Desktop to close"
+-	StageInstalling  Stage = "Installing Metrolist Desktop"
++	StageDownloading Stage = "Downloading K-tune"
++	StageVerifying   Stage = "Verifying K-tune"
++	StageWaiting     Stage = "Waiting for K-tune to close"
++	StageInstalling  Stage = "Installing K-tune"
+ 	StageRegistering Stage = "Registering shortcuts"
+-	StageLaunching   Stage = "Launching Metrolist Desktop"
++	StageLaunching   Stage = "Launching K-tune"
+ 	StageComplete    Stage = "Installation complete"
+ )
+ 
+@@ -127,7 +127,7 @@ func Run(ctx context.Context, request Request, dependencies Dependencies, report
+ 		reportEvent(report, Event{Stage: StageLaunching})
+ 		launcher := filepath.Join(request.InstallRoot, installer.AppDirectoryName, "Metrolist.exe")
+ 		if err := dependencies.Launch(launcher); err != nil {
+-			return fmt.Errorf("launch Metrolist Desktop: %w", err)
++			return fmt.Errorf("launch K-tune: %w", err)
+ 		}
+ 	}
+ 	reportEvent(report, Event{Stage: StageComplete})
+diff --git a/internal/winplatform/platform_windows.go b/internal/winplatform/platform_windows.go
+index 811ac89..8af9b6d 100644
+--- a/internal/winplatform/platform_windows.go
++++ b/internal/winplatform/platform_windows.go
+@@ -26,7 +26,7 @@ const (
+ 	uninstallRegistryPath = `Software\Microsoft\Windows\CurrentVersion\Uninstall\Metrolist`
+ )
+ 
+-var ErrNotInstalled = errors.New("Metrolist Desktop is not installed")
++var ErrNotInstalled = errors.New("K-tune is not installed")
+ 
+ type Registrar struct{}
+ 
+@@ -47,7 +47,7 @@ func AcquireManagerLock() (func(), error) {
+ 	handle, createErr := windows.CreateMutex(nil, false, name)
+ 	if errors.Is(createErr, windows.ERROR_ALREADY_EXISTS) {
+ 		windows.CloseHandle(handle)
+-		return nil, errors.New("another Metrolist Manager operation is already running")
++		return nil, errors.New("another K-tune Manager operation is already running")
+ 	}
+ 	if createErr != nil {
+ 		if handle != 0 {
+@@ -81,7 +81,7 @@ func LoadInstallation() (root, version string, err error) {
+ 		return "", "", ErrNotInstalled
+ 	}
+ 	if err != nil {
+-		return "", "", fmt.Errorf("open Metrolist registry key: %w", err)
++		return "", "", fmt.Errorf("open K-tune registry key: %w", err)
+ 	}
+ 	root, _, err = key.GetStringValue("InstallLocation")
+ 	if err != nil {
+@@ -89,7 +89,7 @@ func LoadInstallation() (root, version string, err error) {
+ 		return "", "", fmt.Errorf("read installation location: %w", err)
+ 	}
+ 	if err := key.Close(); err != nil {
+-		return "", "", fmt.Errorf("close Metrolist registry key: %w", err)
++		return "", "", fmt.Errorf("close K-tune registry key: %w", err)
+ 	}
+ 	if !filepath.IsAbs(root) {
+ 		return "", "", errors.New("registered installation location is not an absolute path")
+@@ -101,7 +101,7 @@ func LoadInstallation() (root, version string, err error) {
+ 			entries, readErr := os.ReadDir(root)
+ 			if errors.Is(readErr, os.ErrNotExist) || (readErr == nil && len(entries) == 0) {
+ 				if cleanupErr := Unregister(); cleanupErr != nil {
+-					return "", "", fmt.Errorf("clean stale Metrolist registration: %w", cleanupErr)
++					return "", "", fmt.Errorf("clean stale K-tune registration: %w", cleanupErr)
+ 				}
+ 				return "", "", ErrNotInstalled
+ 			}
+@@ -143,14 +143,14 @@ func (Registrar) Register(root, version string, desktopShortcut bool) error {
+ 	if err != nil {
+ 		return fmt.Errorf("locate Start Menu: %w", err)
+ 	}
+-	if err := createShortcut(filepath.Join(programs, "Metrolist.lnk"), launcher, filepath.Dir(launcher)); err != nil {
++	if err := createShortcut(filepath.Join(programs, "K-tune.lnk"), launcher, filepath.Dir(launcher)); err != nil {
+ 		return fmt.Errorf("create Start Menu shortcut: %w", err)
+ 	}
+ 	desktop, err := windows.KnownFolderPath(windows.FOLDERID_Desktop, windows.KF_FLAG_DEFAULT)
+ 	if err != nil {
+ 		return fmt.Errorf("locate desktop: %w", err)
+ 	}
+-	desktopLink := filepath.Join(desktop, "Metrolist.lnk")
++	desktopLink := filepath.Join(desktop, "K-tune.lnk")
+ 	if desktopShortcut {
+ 		if err := createShortcut(desktopLink, launcher, filepath.Dir(launcher)); err != nil {
+ 			return fmt.Errorf("create desktop shortcut: %w", err)
+@@ -158,15 +158,18 @@ func (Registrar) Register(root, version string, desktopShortcut bool) error {
+ 	} else if err := os.Remove(desktopLink); err != nil && !errors.Is(err, os.ErrNotExist) {
+ 		return fmt.Errorf("remove desktop shortcut: %w", err)
+ 	}
++	// Older installations created their shortcuts under the previous name; drop them so only one entry remains.
++	_ = os.Remove(filepath.Join(programs, "Metrolist.lnk"))
++	_ = os.Remove(filepath.Join(desktop, "Metrolist.lnk"))
+ 
+ 	uninstallKey, _, err := registry.CreateKey(registry.CURRENT_USER, uninstallRegistryPath, registry.SET_VALUE)
+ 	if err != nil {
+ 		return fmt.Errorf("create uninstall registry key: %w", err)
+ 	}
+ 	if err := setStrings(uninstallKey, map[string]string{
+-		"DisplayName":          "Metrolist Desktop",
++		"DisplayName":          "K-tune",
+ 		"DisplayVersion":       version,
+-		"Publisher":            "MetrolistGroup",
++		"Publisher":            "K-tune",
+ 		"InstallLocation":      root,
+ 		"DisplayIcon":          launcher,
+ 		"UninstallString":      quote(manager) + " uninstall",
+@@ -194,7 +197,7 @@ func Unregister() error {
+ 	var errs []error
+ 	programs, err := windows.KnownFolderPath(windows.FOLDERID_Programs, windows.KF_FLAG_DEFAULT)
+ 	if err == nil {
+-		if removeErr := os.Remove(filepath.Join(programs, "Metrolist.lnk")); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
++		if removeErr := os.Remove(filepath.Join(programs, "K-tune.lnk")); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+ 			errs = append(errs, removeErr)
+ 		}
+ 	} else {
+@@ -202,12 +205,19 @@ func Unregister() error {
+ 	}
+ 	desktop, err := windows.KnownFolderPath(windows.FOLDERID_Desktop, windows.KF_FLAG_DEFAULT)
+ 	if err == nil {
+-		if removeErr := os.Remove(filepath.Join(desktop, "Metrolist.lnk")); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
++		if removeErr := os.Remove(filepath.Join(desktop, "K-tune.lnk")); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+ 			errs = append(errs, removeErr)
+ 		}
+ 	} else {
+ 		errs = append(errs, err)
+ 	}
++	// Also clear the shortcuts that older installations created under the previous name.
++	if legacyPrograms, legacyErr := windows.KnownFolderPath(windows.FOLDERID_Programs, windows.KF_FLAG_DEFAULT); legacyErr == nil {
++		_ = os.Remove(filepath.Join(legacyPrograms, "Metrolist.lnk"))
++	}
++	if legacyDesktop, legacyErr := windows.KnownFolderPath(windows.FOLDERID_Desktop, windows.KF_FLAG_DEFAULT); legacyErr == nil {
++		_ = os.Remove(filepath.Join(legacyDesktop, "Metrolist.lnk"))
++	}
+ 	if len(errs) != 0 {
+ 		return errors.Join(errs...)
+ 	}
+@@ -226,7 +236,7 @@ func WaitForProcess(pid uint32, timeout time.Duration) (bool, error) {
+ 		return true, nil
+ 	}
+ 	if err != nil {
+-		return false, fmt.Errorf("open Metrolist process: %w", err)
++		return false, fmt.Errorf("open K-tune process: %w", err)
+ 	}
+ 	defer windows.CloseHandle(process)
+ 	result, err := windows.WaitForSingleObject(process, uint32(timeout/time.Millisecond))
+@@ -289,13 +299,13 @@ func WaitForApps(root string, timeout time.Duration) (bool, error) {
+ 		}
+ 		result, err := windows.WaitForSingleObject(process.handle, uint32(remaining/time.Millisecond))
+ 		if err != nil {
+-			return false, fmt.Errorf("wait for Metrolist process %d: %w", process.pid, err)
++			return false, fmt.Errorf("wait for K-tune process %d: %w", process.pid, err)
+ 		}
+ 		if result == uint32(windows.WAIT_TIMEOUT) {
+ 			return false, nil
+ 		}
+ 		if result != windows.WAIT_OBJECT_0 {
+-			return false, fmt.Errorf("wait for Metrolist process %d returned %d", process.pid, result)
++			return false, fmt.Errorf("wait for K-tune process %d returned %d", process.pid, result)
+ 		}
+ 	}
+ 	return true, nil
+@@ -309,14 +319,14 @@ func TerminateRunningApps(root string) error {
+ 	defer closeProcesses(processes)
+ 	for _, process := range processes {
+ 		if err := windows.TerminateProcess(process.handle, 1); err != nil {
+-			return fmt.Errorf("terminate Metrolist process %d: %w", process.pid, err)
++			return fmt.Errorf("terminate K-tune process %d: %w", process.pid, err)
+ 		}
+ 		result, err := windows.WaitForSingleObject(process.handle, 10_000)
+ 		if err != nil {
+-			return fmt.Errorf("wait for terminated Metrolist process %d: %w", process.pid, err)
++			return fmt.Errorf("wait for terminated K-tune process %d: %w", process.pid, err)
+ 		}
+ 		if result != windows.WAIT_OBJECT_0 {
+-			return fmt.Errorf("Metrolist process %d did not exit after it was terminated", process.pid)
++			return fmt.Errorf("K-tune process %d did not exit after it was terminated", process.pid)
+ 		}
+ 	}
+ 	return nil
+@@ -496,7 +506,7 @@ func createShortcut(path, target, workingDirectory string) error {
+ 	properties := map[string]string{
+ 		"TargetPath":       target,
+ 		"WorkingDirectory": workingDirectory,
+-		"Description":      "Metrolist Desktop",
++		"Description":      "K-tune",
+ 		"IconLocation":     target + ",0",
+ 	}
+ 	for name, propertyValue := range properties {
+diff --git a/main_windows.go b/main_windows.go
+index 96db60d..ce3f3f5 100644
+--- a/main_windows.go
++++ b/main_windows.go
+@@ -85,7 +85,7 @@ func main() {
+ 	options.installed = installed
+ 	if installed {
+ 		if options.rootSet && !samePath(options.installRoot, installedRoot) {
+-			fail(nil, options.silent, errors.New("Metrolist Desktop is already installed in a different directory"))
++			fail(nil, options.silent, errors.New("K-tune is already installed in a different directory"))
+ 		}
+ 		options.installRoot = installedRoot
+ 		if marker, markerErr := installer.ReadMarker(installedRoot); markerErr == nil && !options.desktopSet {
+@@ -101,10 +101,10 @@ func main() {
+ 		if options.runningPID != 0 {
+ 			exists, matches, processErr := winplatform.ValidateAppProcess(installedRoot, options.runningPID)
+ 			if processErr != nil {
+-				fail(nil, options.silent, fmt.Errorf("validate Metrolist process: %w", processErr))
++				fail(nil, options.silent, fmt.Errorf("validate K-tune process: %w", processErr))
+ 			}
+ 			if exists && !matches {
+-				fail(nil, options.silent, errors.New("the supplied process ID does not belong to the installed Metrolist Desktop"))
++				fail(nil, options.silent, errors.New("the supplied process ID does not belong to the installed K-tune"))
+ 			}
+ 		}
+ 	} else {
+@@ -154,10 +154,10 @@ func parseOptions(arguments []string) (parsed options, err error) {
+ 	flags.StringVar(&parsed.installRoot, "install-dir", "", "installation directory")
+ 	flags.BoolVar(&parsed.desktopShortcut, "desktop-shortcut", false, "create a desktop shortcut")
+ 	flags.BoolVar(&parsed.launch, "launch", true, "launch after installation")
+-	pid := flags.Uint64("pid", 0, "Metrolist process ID")
+-	flags.BoolVar(&parsed.force, "force", false, "terminate Metrolist after the shutdown timeout")
++	pid := flags.Uint64("pid", 0, "K-tune process ID")
++	flags.BoolVar(&parsed.force, "force", false, "terminate K-tune after the shutdown timeout")
+ 	flags.BoolVar(&parsed.allowDowngrade, "allow-downgrade", false, "allow installing an older version")
+-	flags.BoolVar(&parsed.purgeData, "purge-data", false, "remove Metrolist user data when uninstalling")
++	flags.BoolVar(&parsed.purgeData, "purge-data", false, "remove K-tune user data when uninstalling")
+ 	parentPID := flags.Uint64("parent-pid", 0, "uninstaller parent process ID")
+ 	flags.StringVar(&parsed.installationID, "installation-id", "", "installation identity")
+ 	if parseErr := flags.Parse(arguments); parseErr != nil {
+@@ -241,16 +241,16 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 	var destructive atomic.Bool
+ 
+ 	buttonText := "Install"
+-	description := "Install Metrolist Desktop and create its Windows shortcuts."
++	description := "Install K-tune and create its Windows shortcuts."
+ 	if installed {
+ 		if automatic {
+ 			buttonText = "Update"
+-			description = "Install this update without changing your settings. Metrolist will restart afterward."
++			description = "Install this update without changing your settings. K-tune will restart afterward."
+ 		} else {
+ 			comparison, _ := installer.CompareVersions(buildconfig.TargetVersion, installedVersion)
+ 			if comparison > 0 {
+ 				buttonText = "Update"
+-				description = "Install this update without changing your settings. Metrolist will restart afterward."
++				description = "Install this update without changing your settings. K-tune will restart afterward."
+ 			} else {
+ 				buttonText = "Repair"
+ 				description = "Reinstall the app without removing your settings or library."
+@@ -261,12 +261,12 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 	start := func() {}
+ 	declaration := MainWindow{
+ 		AssignTo: &window,
+-		Title:    "Metrolist Desktop " + buttonText,
++		Title:    "K-tune " + buttonText,
+ 		MinSize:  Size{Width: 560, Height: 285},
+ 		Size:     Size{Width: 620, Height: 320},
+ 		Layout:   VBox{MarginsZero: false, SpacingZero: false},
+ 		Children: []Widget{
+-			Label{Text: "Metrolist Desktop " + buildconfig.TargetVersion, Font: Font{PointSize: 16, Bold: true}},
++			Label{Text: "K-tune " + buildconfig.TargetVersion, Font: Font{PointSize: 16, Bold: true}},
+ 			Label{Text: description},
+ 			Label{Text: "Install location"},
+ 			Composite{
+@@ -275,7 +275,7 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 					LineEdit{AssignTo: &destination, Text: options.installRoot, ReadOnly: installed},
+ 					PushButton{AssignTo: &browse, Text: "Browse...", Enabled: !installed, OnClicked: func() {
+ 						dialog := new(walk.FileDialog)
+-						dialog.Title = "Choose Metrolist installation directory"
++						dialog.Title = "Choose K-tune installation directory"
+ 						dialog.FilePath = destination.Text()
+ 						if accepted, err := dialog.ShowBrowseFolder(window); err == nil && accepted {
+ 							destination.SetText(dialog.FilePath)
+@@ -284,7 +284,7 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 				},
+ 			},
+ 			CheckBox{AssignTo: &desktop, Text: "Create a desktop shortcut", Checked: options.desktopShortcut, Enabled: !installed},
+-			CheckBox{AssignTo: &launch, Text: "Launch Metrolist Desktop when finished", Checked: options.launch, Enabled: !automatic},
++			CheckBox{AssignTo: &launch, Text: "Launch K-tune when finished", Checked: options.launch, Enabled: !automatic},
+ 			ProgressBar{AssignTo: &progress, MinValue: 0, MaxValue: 100},
+ 			Label{AssignTo: &status, Text: "Ready"},
+ 			PushButton{AssignTo: &action, Text: buttonText, OnClicked: func() {
+@@ -319,7 +319,7 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 		}
+ 		root := strings.TrimSpace(destination.Text())
+ 		if root == "" {
+-			walk.MsgBox(window, "Metrolist Manager", "Choose an installation directory.", walk.MsgBoxIconWarning)
++			walk.MsgBox(window, "K-tune Manager", "Choose an installation directory.", walk.MsgBoxIconWarning)
+ 			return
+ 		}
+ 		running = true
+@@ -363,7 +363,7 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 			}, func() bool {
+ 				confirmed := make(chan bool, 1)
+ 				window.Synchronize(func() {
+-					confirmed <- walk.MsgBox(window, "Metrolist is still running", "Metrolist Desktop did not close within 30 seconds. Force it to close? Unsaved state may be lost.", walk.MsgBoxYesNo|walk.MsgBoxIconWarning) == walk.DlgCmdYes
++					confirmed <- walk.MsgBox(window, "K-tune is still running", "K-tune did not close within 30 seconds. Force it to close? Unsaved state may be lost.", walk.MsgBoxYesNo|walk.MsgBoxIconWarning) == walk.DlgCmdYes
+ 				})
+ 				return <-confirmed
+ 			})
+@@ -383,15 +383,15 @@ func runInstallUI(options options, installedVersion string, automatic bool) {
+ 						return
+ 					}
+ 					status.SetText(buttonText + " failed")
+-					walk.MsgBox(window, "Metrolist Manager", err.Error(), walk.MsgBoxIconError)
++					walk.MsgBox(window, "K-tune Manager", err.Error(), walk.MsgBoxIconError)
+ 					return
+ 				}
+ 				complete = true
+ 				progress.SetValue(100)
+ 				if operationOptions.launch {
+-					status.SetText("Metrolist is ready. Right-click its taskbar icon to pin it.")
++					status.SetText("K-tune is ready. Right-click its taskbar icon to pin it.")
+ 				} else {
+-					status.SetText("Metrolist Desktop is ready.")
++					status.SetText("K-tune is ready.")
+ 				}
+ 				action.SetText("Close")
+ 				action.SetEnabled(true)
+@@ -453,25 +453,25 @@ func runUninstallUI(options options) {
+ 	var purge *walk.CheckBox
+ 	declaration := MainWindow{
+ 		AssignTo: &window,
+-		Title:    "Uninstall Metrolist Desktop",
++		Title:    "Uninstall K-tune",
+ 		MinSize:  Size{Width: 480, Height: 200},
+ 		Size:     Size{Width: 520, Height: 220},
+ 		Layout:   VBox{},
+ 		Children: []Widget{
+-			Label{Text: "Remove Metrolist Desktop", Font: Font{PointSize: 15, Bold: true}},
++			Label{Text: "Remove K-tune", Font: Font{PointSize: 15, Bold: true}},
+ 			Label{Text: root, EllipsisMode: EllipsisPath},
+ 			CheckBox{AssignTo: &purge, Text: "Also remove settings, downloads, and cached data", Checked: options.purgeData},
+ 			Composite{Layout: HBox{}, Children: []Widget{
+ 				HSpacer{},
+ 				PushButton{Text: "Cancel", OnClicked: func() { window.Close() }},
+ 				PushButton{Text: "Uninstall", OnClicked: func() {
+-					if walk.MsgBox(window, "Uninstall Metrolist Desktop", "Remove Metrolist Desktop from this computer?", walk.MsgBoxYesNo|walk.MsgBoxIconQuestion) != walk.DlgCmdYes {
++					if walk.MsgBox(window, "Uninstall K-tune", "Remove K-tune from this computer?", walk.MsgBoxYesNo|walk.MsgBoxIconQuestion) != walk.DlgCmdYes {
+ 						return
+ 					}
+ 					if err := startUninstall(purge.Checked(), options.force, false, func() bool {
+-						return walk.MsgBox(window, "Metrolist is running", "Metrolist Desktop is still running. Force it to close before uninstalling? Unsaved state may be lost.", walk.MsgBoxYesNo|walk.MsgBoxIconWarning) == walk.DlgCmdYes
++						return walk.MsgBox(window, "K-tune is running", "K-tune is still running. Force it to close before uninstalling? Unsaved state may be lost.", walk.MsgBoxYesNo|walk.MsgBoxIconWarning) == walk.DlgCmdYes
+ 					}); err != nil {
+-						walk.MsgBox(window, "Metrolist Manager", err.Error(), walk.MsgBoxIconError)
++						walk.MsgBox(window, "K-tune Manager", err.Error(), walk.MsgBoxIconError)
+ 						return
+ 					}
+ 					window.Close()
+@@ -495,17 +495,17 @@ func startUninstall(purge, force, silent bool, confirmForce func() bool) error {
+ 	}
+ 	appPIDs, err := winplatform.FindRunningApps(root)
+ 	if err != nil {
+-		return fmt.Errorf("check for running Metrolist Desktop: %w", err)
++		return fmt.Errorf("check for running K-tune: %w", err)
+ 	}
+ 	if len(appPIDs) != 0 {
+ 		if !force && confirmForce != nil {
+ 			force = confirmForce()
+ 		}
+ 		if !force {
+-			return errors.New("Metrolist Desktop is still running; close it or use --force")
++			return errors.New("K-tune is still running; close it or use --force")
+ 		}
+ 		if err := winplatform.TerminateRunningApps(root); err != nil {
+-			return fmt.Errorf("close Metrolist Desktop: %w", err)
++			return fmt.Errorf("close K-tune: %w", err)
+ 		}
+ 	}
+ 	executable, err := os.Executable()
+@@ -536,10 +536,10 @@ func startUninstall(purge, force, silent bool, confirmForce func() bool) error {
+ 		return errors.Join(copyErr, sourceCloseErr, syncErr, closeErr)
+ 	}
+ 	if err := installer.RemoveLauncherForReplacement(root); err != nil {
+-		return fmt.Errorf("prevent Metrolist Desktop from restarting during uninstall: %w", err)
++		return fmt.Errorf("prevent K-tune from restarting during uninstall: %w", err)
+ 	}
+ 	if err := os.RemoveAll(filepath.Join(root, installer.AppDirectoryName)); err != nil {
+-		return fmt.Errorf("remove Metrolist Desktop application files: %w", err)
++		return fmt.Errorf("remove K-tune application files: %w", err)
+ 	}
+ 	if purge {
+ 		closeLogging()
+@@ -608,7 +608,7 @@ func runUninstallWorker(options options) error {
+ 	if err := retryFilesystemOperation(func() error {
+ 		return os.RemoveAll(filepath.Join(root, installer.ManagerDirectoryName))
+ 	}); err != nil {
+-		return fmt.Errorf("remove Metrolist Manager files: %w", err)
++		return fmt.Errorf("remove K-tune Manager files: %w", err)
+ 	}
+ 	if err := retryFilesystemOperation(func() error {
+ 		err := os.Remove(root)
+@@ -631,13 +631,13 @@ func validateUninstallCleanupTarget(root, installationID string) error {
+ 		return errors.New("uninstall identity does not match the installation")
+ 	}
+ 	if _, err := os.Stat(filepath.Join(root, installer.AppDirectoryName)); err == nil {
+-		return errors.New("Metrolist Desktop was reinstalled before uninstall cleanup completed")
++		return errors.New("K-tune was reinstalled before uninstall cleanup completed")
+ 	} else if !errors.Is(err, os.ErrNotExist) {
+ 		return fmt.Errorf("check for a reinstalled application: %w", err)
+ 	}
+ 	registeredRoot, _, err := winplatform.LoadInstallation()
+ 	if err == nil && samePath(registeredRoot, root) {
+-		return errors.New("Metrolist Desktop was registered again before uninstall cleanup completed")
++		return errors.New("K-tune was registered again before uninstall cleanup completed")
+ 	}
+ 	if err != nil && !errors.Is(err, winplatform.ErrNotInstalled) {
+ 		return fmt.Errorf("check for a new installation registration: %w", err)
+@@ -711,12 +711,12 @@ func ensureAppStopped(ctx context.Context, root string, force bool, confirmForce
+ 		wait := min(remaining, 500*time.Millisecond)
+ 		exited, err := winplatform.WaitForApps(root, wait)
+ 		if err != nil {
+-			return fmt.Errorf("wait for Metrolist Desktop: %w", err)
++			return fmt.Errorf("wait for K-tune: %w", err)
+ 		}
+ 		if exited {
+ 			processes, err := winplatform.FindRunningApps(root)
+ 			if err != nil {
+-				return fmt.Errorf("check for restarted Metrolist Desktop: %w", err)
++				return fmt.Errorf("check for restarted K-tune: %w", err)
+ 			}
+ 			if len(processes) == 0 {
+ 				return nil
+@@ -733,17 +733,17 @@ func ensureAppStopped(ctx context.Context, root string, force bool, confirmForce
+ 		return err
+ 	}
+ 	if !force {
+-		return errors.New("Metrolist Desktop is still running")
++		return errors.New("K-tune is still running")
+ 	}
+ 	if err := winplatform.TerminateRunningApps(root); err != nil {
+-		return fmt.Errorf("close Metrolist Desktop: %w", err)
++		return fmt.Errorf("close K-tune: %w", err)
+ 	}
+ 	remaining, err := winplatform.FindRunningApps(root)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	if len(remaining) != 0 {
+-		return errors.New("Metrolist Desktop restarted while the manager was preparing the installation")
++		return errors.New("K-tune restarted while the manager was preparing the installation")
+ 	}
+ 	return nil
+ }
+@@ -775,7 +775,7 @@ func closeLogging() {
+ func fail(owner walk.Form, silent bool, err error) {
+ 	log.Printf("fatal: %v", err)
+ 	if !silent {
+-		walk.MsgBox(owner, "Metrolist Manager", err.Error(), walk.MsgBoxIconError)
++		walk.MsgBox(owner, "K-tune Manager", err.Error(), walk.MsgBoxIconError)
+ 	}
+ 	os.Exit(1)
+ }
