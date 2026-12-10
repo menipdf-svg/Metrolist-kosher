@@ -298,11 +298,57 @@ fun registerWindowsPortableArchive(
             }
         }
     val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    // The launcher must stay Metrolist.exe (the updater and the installer look for it), so only the product strings
+    // in its version resource are rewritten. Opt-in: only the fork workflows pass -Pmetrolist.windows.brandLauncher=true.
+    val brandLauncher =
+        providers
+            .gradleProperty("metrolist.windows.brandLauncher")
+            .map(String::toBooleanStrict)
+            .getOrElse(false)
+    val brandLauncherTask =
+        if (brandLauncher) {
+            val script = rootProject.file("scripts/set_windows_version_info.py")
+            val python = providers.gradleProperty("metrolist.windows.python").getOrElse("python")
+            tasks.register<Exec>("brand${buildType}WindowsLauncher") {
+                group = "distribution"
+                description = "Sets the K-tune product name in the version resource of the $buildType Metrolist.exe."
+                notCompatibleWithConfigurationCache("This task rewrites the native Windows distribution at execution time.")
+                if (org.gradle.internal.os.OperatingSystem
+                        .current()
+                        .isWindows
+                ) {
+                    dependsOn(distributableTask)
+                }
+                inputs.file(script)
+                val execTask = this
+                doFirst {
+                    val launcher = appDir.get().asFile.resolve("Metrolist.exe")
+                    if (!launcher.isFile) {
+                        throw GradleException("Windows launcher is missing at ${launcher.absolutePath}")
+                    }
+                    execTask.commandLine(
+                        python,
+                        "-I",
+                        script.absolutePath,
+                        launcher.absolutePath,
+                        "ProductName=K-tune",
+                        "FileDescription=K-tune",
+                        "InternalName=K-tune",
+                        "CompanyName=K-tune",
+                    )
+                }
+            }
+        } else {
+            null
+        }
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
         notCompatibleWithConfigurationCache("This task validates the native Windows distribution at execution time.")
         dependsOn(generateManifest)
+        if (brandLauncherTask != null) {
+            dependsOn(brandLauncherTask)
+        }
         if (org.gradle.internal.os.OperatingSystem
                 .current()
                 .isWindows

@@ -75,6 +75,7 @@ jobs:
           ./gradlew :desktopApp:assembleWindowsRelease \
             -Pmetrolist.debug=false \
             -Pmetrolist.verifyPackaging=false \
+            -Pmetrolist.windows.brandLauncher=true \
             -Pmetrolist.desktop.arch=aarch64 \
             --no-daemon \
             --no-configuration-cache
