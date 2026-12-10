@@ -139,7 +139,8 @@ def main():
     if os_name == "Windows":
         write_windows_ico()
     elif os_name == "Darwin":
-        write_macos_icns()
+        # The macOS icon is a committed K-tune artwork, so it is not regenerated here.
+        print("  logo.icns -> keeping the committed K-tune icon")
 
     print("Done.")
 
