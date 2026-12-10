@@ -125,6 +125,7 @@ import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.isPullToRefreshSupported
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -570,25 +571,43 @@ private fun SettingsNavigationPane(
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
-                    item(group.title) {
-                        Text(
-                            text = group.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
-                        )
-                    }
-                    items(group.pages.size, key = { group.pages[it].name }) { index ->
-                        val pageId = group.pages[index]
+                val groups = registry.rootGroups.filter { it.pages.isNotEmpty() }
+                if (isDesktop) {
+                    // Desktop shows one flat list: the group headings add no information next to the page names.
+                    val pageIds = groups.flatMap { it.pages }
+                    items(pageIds.size, key = { pageIds[it].name }) { index ->
+                        val pageId = pageIds[index]
                         registry[pageId]?.let { page ->
                             NavigationPaneItem(
                                 page = page,
                                 selected = pageId == selectedPageId,
                                 first = index == 0,
-                                last = index == group.pages.lastIndex,
+                                last = index == pageIds.lastIndex,
                                 onClick = { onPageSelected(pageId) },
                             )
+                        }
+                    }
+                } else {
+                    groups.forEach { group ->
+                        item(group.title) {
+                            Text(
+                                text = group.title,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                            )
+                        }
+                        items(group.pages.size, key = { group.pages[it].name }) { index ->
+                            val pageId = group.pages[index]
+                            registry[pageId]?.let { page ->
+                                NavigationPaneItem(
+                                    page = page,
+                                    selected = pageId == selectedPageId,
+                                    first = index == 0,
+                                    last = index == group.pages.lastIndex,
+                                    onClick = { onPageSelected(pageId) },
+                                )
+                            }
                         }
                     }
                 }
