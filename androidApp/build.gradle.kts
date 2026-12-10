@@ -273,7 +273,15 @@ android {
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         // The no-video edition blocks video for good and updates from its own APK in the release.
-        buildConfigField("Boolean", "NO_VIDEO", providers.gradleProperty("ktuneNoVideo").getOrElse("false").toBoolean().toString())
+        buildConfigField(
+            "Boolean",
+            "NO_VIDEO",
+            providers
+                .gradleProperty("ktuneNoVideo")
+                .getOrElse("false")
+                .toBoolean()
+                .toString(),
+        )
         buildConfigField(
             "String",
             "APPROVED_ARTISTS_LIST_URL",
