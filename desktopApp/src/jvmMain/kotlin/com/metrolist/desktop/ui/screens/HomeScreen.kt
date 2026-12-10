@@ -117,6 +117,10 @@ fun HomeScreen() {
             uiState = uiState,
             text = homeContentText(),
             onItemClick = ::openHomeItem,
+            onSpeedDialItemClick = { item ->
+                if (item is SongItem) PlayerState.startRadio(item) else openHomeItem(item)
+            },
+            speedDialSurpriseAtEndOfFirstPage = true,
             onLocalShelfClick = { shelf ->
                 DesktopNavigation.navigate(Screen.HomeSection(shelf.pageKey, shelf.title, shelf.toHomeSection()))
             },

@@ -614,6 +614,12 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
+        val approvedArtistsListUrl =
+            providers
+                .gradleProperty("approvedArtistsListUrl")
+                .getOrElse("")
+                .trim()
+        inputs.property("approvedArtistsListUrl", approvedArtistsListUrl)
         inputs.property("lastFmKey", lastFmKey)
         inputs.property("lastFmSecret", lastFmSecret)
         // shortcut: BuildConfig is per invocation, so an Izzy build leaves Lyprio out of every APK it assembles; build Izzy alone.
@@ -653,6 +659,7 @@ val generateBuildConfig =
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
+                    const val APPROVED_ARTISTS_LIST_URL = "${inputs.properties["approvedArtistsListUrl"]}"
                     const val APP_VERSION = "${inputs.properties["appVersion"]}"
                     const val SOURCE_REVISION = "${inputs.properties["sourceRevision"]}"
                     const val BUNDLED_LANGUAGE_TAGS = "${inputs.properties["bundledLanguageTags"]}"

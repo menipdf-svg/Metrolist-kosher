@@ -5394,6 +5394,8 @@
     <string name="statistics_load_failed">Could not refresh statistics. Try again.</string>
     <string name="desktop_platform_unsupported">This operating system is not supported by K-tune. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
     <string name="desktop_omarchy_unsupported">K-tune does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
+    <string name="desktop_startup_runtime_error_title">K-tune startup error</string>
+    <string name="desktop_startup_runtime_error_message">K-tune cannot initialize its native runtime or temporary storage.\n\nLocation: %1$s\nError: %2$s\n\nFree disk space or adjust the temporary directory, then restart K-tune.</string>
     <string name="learn_more">Learn more</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
     <string name="desktop_display_unavailable">K-tune could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
@@ -5472,8 +5474,8 @@
     <string name="crash_restart" translatable="false">Restart app</string>
     <!-- Translators: Title of the home mood chip that K-tune hides; must match the chip title YouTube Music shows in your language. -->
     <string name="home_hidden_chip_romance">Romance</string>
-    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Metrolist again.</string>
-    <string name="crash_imminent_title" translatable="false">Metrolist is about to crash</string>
+    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of K-tune again.</string>
+    <string name="crash_imminent_title" translatable="false">K-tune is about to crash</string>
     <string name="crash_imminent_message" translatable="false">What would you like to do?</string>
     <string name="crash_let_it_crash" translatable="false">Let it crash</string>
     <string name="chip_content_description">%1$s, chip</string>
@@ -5567,7 +5569,7 @@
     <string name="crash_retry" translatable="false">Retry</string>
     <string name="crash_updates_action" translatable="false">Update</string>
     <string name="crash_updates_prompt_title" translatable="false">A newer build is available</string>
-    <string name="crash_updates_prompt_text" translatable="false">Metrolist %1$s may already fix this crash. Install it now?</string>
+    <string name="crash_updates_prompt_text" translatable="false">K-tune %1$s may already fix this crash. Install it now?</string>
     <string name="crash_updates_prompt_later" translatable="false">Not now</string>
     <string name="crash_updates_changelog" translatable="false">Changelog</string>
     <string name="crash_updates_check" translatable="false">Check for updates</string>
@@ -5581,13 +5583,13 @@
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>
     <string name="crash_updates_last_check" translatable="false">Last successful update check</string>
-    <string name="crash_updates_no_updates" translatable="false">Metrolist is up to date</string>
+    <string name="crash_updates_no_updates" translatable="false">K-tune is up to date</string>
     <string name="crash_updates_pending_title" translatable="false">Pending update</string>
     <string name="crash_updates_release_unavailable" translatable="false">This release does not include a compatible APK.</string>
     <string name="crash_updates_retry" translatable="false">Try again</string>
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
-    <string name="crash_updates_version" translatable="false">Metrolist version</string>
+    <string name="crash_updates_version" translatable="false">K-tune version</string>
     <string name="crash_upload" translatable="false">Upload</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>

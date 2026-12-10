@@ -78,6 +78,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -110,6 +111,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -289,16 +291,7 @@ fun DesktopWindowScope.CustomTitleBar(
     }
 
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
-        val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
-        Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                titlebarContent()
-            }
-        }
+        MacTitleBarChrome(colorScheme = colorScheme, content = titlebarContent)
     } else if (OsUtil.isLinux && !Settings.shared.enableSystemWindowFrame) {
         WindowDragHandle(
             isMaximized = UiState.isMaximized,
@@ -732,16 +725,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
     }
 
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
-        val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
-        Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                titlebarContent2()
-            }
-        }
+        MacTitleBarChrome(colorScheme = colorScheme, content = titlebarContent2)
     } else if (OsUtil.isLinux) {
         WindowDragHandle(
             isMaximized = UiState.isMaximized,
@@ -752,6 +736,30 @@ fun DesktopWindowScope.TopBarWithPlayer(
         titlebarContent2()
     } else {
         asComposeWindowScope()?.WindowDraggableArea(content = titlebarContent2) ?: titlebarContent2()
+    }
+}
+
+/**
+ * macOS draws the traffic lights at the physical left edge, so the reserved space must stay on the left even when the
+ * app layout is right-to-left. Only this chrome row is forced to LTR; the title bar content keeps the app direction.
+ */
+@Composable
+private fun MacTitleBarChrome(
+    colorScheme: ColorScheme,
+    content: @Composable () -> Unit,
+) {
+    val contentDirection = LocalLayoutDirection.current
+    val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                CompositionLocalProvider(LocalLayoutDirection provides contentDirection, content = content)
+            }
+        }
     }
 }
 

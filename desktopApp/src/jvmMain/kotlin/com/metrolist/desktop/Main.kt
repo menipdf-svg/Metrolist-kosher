@@ -185,6 +185,8 @@ import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.desktop_display_unavailable
 import com.metrolist.shared.generated.resources.desktop_omarchy_unsupported
 import com.metrolist.shared.generated.resources.desktop_platform_unsupported
+import com.metrolist.shared.generated.resources.desktop_startup_runtime_error_message
+import com.metrolist.shared.generated.resources.desktop_startup_runtime_error_title
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.learn_more
@@ -197,6 +199,8 @@ import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
+import com.metrolist.shared.settings.ApprovedArtistsRemote
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
@@ -700,6 +704,7 @@ private val uiDisposed = CompletableDeferred<Unit>()
 private val startup = DesktopStartup()
 private var startupJob: Job? = null
 private const val UI_DISPOSE_TIMEOUT_MS = 500L
+private const val APPROVED_ARTISTS_REFRESH_INTERVAL_MS = 10L * 60L * 1_000L
 
 private fun startupRuntimeAvailable(): Boolean {
     var probe: Path? = null
@@ -711,12 +716,15 @@ private fun startupRuntimeAvailable(): Boolean {
         true
     } catch (error: Throwable) {
         if (error !is Exception && error !is LinkageError) throw error
-        val location = System.getProperty("java.io.tmpdir")
+        val location = System.getProperty("java.io.tmpdir").orEmpty()
         val message =
-            "Metrolist cannot initialize its native runtime or temporary storage.\n\n" +
-                "Location: $location\n" +
-                "Error: ${error.message ?: error::class.simpleName}\n\n" +
-                "Free disk space or adjust the temporary directory, then restart Metrolist."
+            runBlocking {
+                getString(
+                    Res.string.desktop_startup_runtime_error_message,
+                    location,
+                    error.message ?: error::class.simpleName.orEmpty(),
+                )
+            }
         System.err.println(message)
         error.printStackTrace(System.err)
         if (!GraphicsEnvironment.isHeadless()) {
@@ -724,7 +732,7 @@ private fun startupRuntimeAvailable(): Boolean {
                 JOptionPane.showMessageDialog(
                     null,
                     message,
-                    "Metrolist startup error",
+                    runBlocking { getString(Res.string.desktop_startup_runtime_error_title) },
                     JOptionPane.ERROR_MESSAGE,
                 )
             }
@@ -1074,6 +1082,20 @@ private fun runDesktopApp(args: Array<String>) {
             // composition reads them for the first time, Compose rejects states newer than its snapshot and crashes.
             SongLikeState.likedSongIds
             LyricsState.currentLyricsEntries
+            // Same source as the Android app; refresh() applies its own throttle, so the loop only covers long sessions.
+            ApprovedArtistsRemote.builtInUrl = BuildConfig.APPROVED_ARTISTS_LIST_URL
+            applicationScope.launch(Dispatchers.IO) {
+                launch { BlockedContent.refreshAiSlopBlocklist() }
+                while (true) {
+                    ApprovedArtistsRemote.refresh()
+                    delay(APPROVED_ARTISTS_REFRESH_INTERVAL_MS)
+                }
+            }
+            applicationScope.launch(Dispatchers.IO) {
+                SongLikeState.newLikes.collect { song ->
+                    if (settings.autoDownloadOnLike && !BlockedContent.isBlocked(song)) DownloadManager.download(song)
+                }
+            }
             HomeState.setLikedSongsName(runBlocking { getString(Res.string.liked_songs) })
             ListenTogetherState.initialize()
             if (OsUtil.isWindows) {

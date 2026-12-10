@@ -98,6 +98,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.settings.ArtistNameAliases
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.HiddenLibraryItems
@@ -145,7 +146,9 @@ fun LocalPlaylistScreen(type: String) {
 
 @Composable
 private fun LikedPlaylistScreen() {
-    val songs = SongLikeState.likedSongsForDisplay
+    val blockedVersion by BlockedContent.version.collectAsState()
+    val allSongs = SongLikeState.likedSongsForDisplay
+    val songs = remember(allSongs, blockedVersion) { BlockedContent.filterSongs(allSongs) }
 
     LaunchedEffect(Unit) {
         if (runCatching { GlobalYouTubeRepository.instance.canManagePlaylists() }.getOrDefault(false)) {
@@ -167,12 +170,19 @@ private fun LikedPlaylistScreen() {
             emptyHint = stringResource(Res.string.liked_songs_empty_hint),
             onArtistClick = ArtistState::fetchArtistData,
             hasMoreSongs = SongLikeState.hasPartialLikes,
-            loadCompleteSongs = SongLikeState::awaitCompleteLikes,
+            loadCompleteSongs = { SongLikeState.awaitCompleteLikes()?.let { BlockedContent.filterSongs(it) } },
             onReorderSongs =
                 if (SongLikeState.hasPartialLikes) {
                     null
                 } else {
-                    { reordered -> SongLikeState.replaceLikesLocally(reordered, orderCustomized = true) }
+                    { reordered ->
+                        // Hidden likes are not shown, so they stay in the stored list after the reordered ones.
+                        val shownIds = reordered.mapTo(hashSetOf(), SongItem::id)
+                        SongLikeState.replaceLikesLocally(
+                            reordered + allSongs.filterNot { it.id in shownIds },
+                            orderCustomized = true,
+                        )
+                    }
                 },
         )
     }
@@ -181,14 +191,19 @@ private fun LikedPlaylistScreen() {
 @Composable
 private fun TopPlaylistScreen() {
     val stats = PlayerState.topSongs
+    val blockedVersion by BlockedContent.version.collectAsState()
     val songs =
-        stats.map { stat ->
-            SongItem(
-                id = stat.songId,
-                title = stat.title,
-                artists = stat.artists.split(", ").map { ArtistTiny(id = null, name = it) },
-                thumbnail = stat.thumbnailUrl ?: "https://img.youtube.com/vi/${stat.songId}/maxresdefault.jpg",
-                album = null,
+        remember(stats, blockedVersion) {
+            BlockedContent.filterSongs(
+                stats.map { stat ->
+                    SongItem(
+                        id = stat.songId,
+                        title = stat.title,
+                        artists = stat.artists.split(", ").map { ArtistTiny(id = null, name = it) },
+                        thumbnail = stat.thumbnailUrl ?: "https://img.youtube.com/vi/${stat.songId}/maxresdefault.jpg",
+                        album = null,
+                    )
+                },
             )
         }
 
@@ -200,8 +215,9 @@ private fun TopPlaylistScreen() {
         songs = songs,
         emptyMessage = stringResource(Res.string.top_playlist_empty),
         emptyHint = stringResource(Res.string.top_playlist_empty_hint),
-        extraInfo = { index, _ ->
-            stats.getOrNull(index)?.playCount?.let {
+        extraInfo = { _, song ->
+            // Match by id: hidden songs are removed from the list, so positions no longer line up with the stats.
+            stats.firstOrNull { it.songId == song.id }?.playCount?.let {
                 Text(it.toString(), style = MaterialTheme.typography.bodyMedium)
             }
         },
@@ -220,12 +236,14 @@ private fun DownloadedPlaylistScreen() {
                 downloadedCollectionSnapshot(availableFiles, storedSongs)
             }
     }
+    val blockedVersion by BlockedContent.version.collectAsState()
+    val visibleSongs = remember(snapshot, blockedVersion) { BlockedContent.filterSongs(snapshot.first) }
     LocalPlaylistLayout(
         type = "downloaded",
         title = stringResource(Res.string.downloaded_songs_title),
         subtitle = stringResource(Res.string.downloaded_songs_subtitle),
         icon = MetrolistIcons.Outlined.Download,
-        songs = snapshot.first,
+        songs = visibleSongs,
         emptyMessage = stringResource(Res.string.downloaded_songs_empty),
         emptyHint = stringResource(Res.string.downloaded_songs_empty_hint),
         collectionMetadata = snapshot.second,
@@ -267,12 +285,14 @@ private fun CachedPlaylistScreen() {
         }
     }
 
+    val blockedVersion by BlockedContent.version.collectAsState()
+    val visibleSongs = remember(snapshot, blockedVersion) { BlockedContent.filterSongs(snapshot.songs) }
     LocalPlaylistLayout(
         type = "cached",
         title = stringResource(Res.string.cached_songs_title),
         subtitle = stringResource(Res.string.cached_songs_subtitle, String.format("%.1f", snapshot.sizeMb.toDouble())),
         icon = MetrolistIcons.Outlined.OfflinePin,
-        songs = snapshot.songs,
+        songs = visibleSongs,
         emptyMessage = stringResource(Res.string.cached_songs_empty),
         emptyHint = stringResource(Res.string.cached_songs_empty_hint),
         collectionMetadata = snapshot.collectionMetadata,

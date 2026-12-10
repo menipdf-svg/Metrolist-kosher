@@ -305,7 +305,8 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.persistent_queue_desc),
                 checked = settings.persistentQueue,
             ) { settings.persistentQueue = it }
-            if (settings.persistentQueue) {
+            // The resume prompt exists on Android and iOS only; desktop has no prompt, so the toggle would do nothing.
+            if (settings.persistentQueue && host.platform != SettingsPlatform.DESKTOP) {
                 switch(
                     id = "promptContinuePlayback",
                     title = stringResource(Res.string.prompt_continue_playback),
